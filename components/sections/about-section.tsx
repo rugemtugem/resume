@@ -6,7 +6,7 @@ import Image from "next/image";
 import { AnimatedProgress } from "@/components/ui/animated-progress";
 import { AnimatedCounter } from "@/components/ui/animated-counter";
 
-import { useLanguage } from "@/components/language-provider";
+import { useLanguage } from "@/contexts/language-provider";
 import { translations } from "@/data/translations";
 
 /**

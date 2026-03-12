@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useLanguage } from '@/components/language-provider';
+import { useLanguage } from '@/contexts/language-provider';
 import { translations } from '@/data/translations';
 import { useToast } from '@/components/ui/toast';
 import { PrimaryButton } from '@/components/ui/buttons/primary-button';

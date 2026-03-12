@@ -5,7 +5,7 @@ import { IDECodeBlock } from "@/components/ide-code-block";
 import { InteractiveCard } from "@/components/ui/interactive-card";
 import { useClickParticles, ClickParticles } from "@/components/effects/click-particles";
 
-import { useLanguage } from "@/components/language-provider";
+import { useLanguage } from "@/contexts/language-provider";
 import { translations } from "@/data/translations";
 
 /**
