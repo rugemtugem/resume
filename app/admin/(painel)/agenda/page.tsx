@@ -2,17 +2,14 @@ import { agendaDoBlog, horaAtual, ultimoBatimento } from "@/lib/agenda";
 import { exigirAdmin } from "@/lib/admin/sessao";
 import { utcParaBrasilia } from "@/lib/admin/seguranca";
 import Link from "next/link";
-import { CATEGORIAS, dataPorExtenso, todosOsPosts } from "@/lib/blog";
+import { CATEGORIAS, todosOsPosts } from "@/lib/blog";
 import { roteirosSociais } from "@/lib/social";
-import { filtrarEPaginar, lerPedido } from "@/lib/admin/lista";
+import { enderecoDaSanfona, filtrarEPaginar, lerPedido } from "@/lib/admin/lista";
 import type { Parametros } from "@/lib/admin/lista";
 import { acaoAprovar, acaoDesaprovar } from "../acoes";
 import { ControlesDaLista, Paginacao, SemResultado } from "../lista";
-
-function horaDeBrasilia(iso: string): string {
-    const d = new Date(Date.parse(iso) - 3 * 3600e3);
-    return `${dataPorExtenso(iso)}, ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
-}
+import { PainelDoRoteiro } from "../social/[slug]/painel";
+import { BotaoDaSanfona, Linha, Selo, Tabela, botaoPrimario, botaoSimples, dataCurta } from "../tabela";
 
 function batimentoTexto(): { texto: string; atrasado: boolean } {
     const b = ultimoBatimento();
@@ -34,7 +31,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
     const agora = horaAtual();
     const posts = todosOsPosts().sort((a, b) => b.publicadoEm.localeCompare(a.publicadoEm));
     const batimento = batimentoTexto();
-    const comCarrossel = new Map(roteirosSociais().map((r) => [r.slug, r.roteiro.slides.length]));
+    const comCarrossel = new Map(roteirosSociais().map((r) => [r.slug, { slides: r.roteiro.slides.length, reels: Boolean(r.roteiro.reels), linkedin: Boolean(r.roteiro.linkedin) }]));
     const estadoDe = (post: (typeof posts)[number]) => {
         const linha = agenda[post.slug];
         const aprovado = linha && (linha.status === "aprovado" || linha.status === "publicado");
@@ -44,6 +41,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
     const pedido = lerPedido(parametros, "a");
     const resultado = filtrarEPaginar(posts, pedido, { texto: (p) => `${p.titulo} ${p.slug} ${CATEGORIAS[p.categoria].nome} ${p.descricao} ${p.resumo}`, grupo: estadoDe, porPagina: 10 });
     const lista = { base: "/admin/agenda", prefixo: "a", parametros, ancora: "posts" };
+    const abrir = String(parametros.abrir || "");
 
     return (
         <div>
@@ -63,75 +61,94 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
                 <section id="posts" className="scroll-mt-24" aria-label="Posts do blog">
                     <ControlesDaLista {...lista} pedido={pedido} resultado={resultado} oQue="posts" rotuloDaBusca="Buscar por título, assunto ou categoria" filtros={[["pendente", "Aguardando aprovação"], ["agendado", "Agendados"], ["publicado", "Publicados"], ["rascunho", "Rascunhos"]]} />
                     {resultado.itens.length === 0 && <SemResultado {...lista} pedido={pedido} />}
-                <ul className="space-y-4">
-                    {resultado.itens.map((post) => {
-                        const linha = agenda[post.slug];
-                        const aprovado = linha && (linha.status === "aprovado" || linha.status === "publicado");
-                        const noAr = aprovado && Date.parse(linha.quando_utc) <= agora;
-                        const estado = post.rascunho ? "rascunho" : noAr ? "publicado" : aprovado ? "agendado" : "pendente";
-                        const quando = linha?.quando_utc ?? post.publicadoEm;
-
-                        return (
-                            <li key={post.slug} className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-5 md:p-6">
-                                <div className="flex flex-col lg:flex-row lg:items-center gap-5">
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex flex-wrap items-center gap-2 mb-2">
-                                            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${ROTULO[estado].cor}`}>{ROTULO[estado].texto}</span>
-                                            <span className="text-xs text-[var(--text-secondary)]">{CATEGORIAS[post.categoria].nome}</span>
-                                            <span className="text-xs text-[var(--text-secondary)]">{post.minutos} min de leitura</span>
-                                        </div>
-                                        <h2 className="text-lg font-bold leading-snug">{post.titulo}</h2>
-                                        <p className="text-sm text-[var(--text-secondary)] mt-1">
-                                            {estado === "publicado" && `No ar desde ${horaDeBrasilia(quando)}.`}
-                                            {estado === "agendado" && `Entra no ar em ${horaDeBrasilia(quando)}.`}
-                                            {estado === "pendente" && `Data sugerida no arquivo: ${horaDeBrasilia(post.publicadoEm)}.`}
-                                            {estado === "rascunho" && "Tem a linha Rascunho: sim. Tire a linha do arquivo para poder aprovar."}
-                                        </p>
-                                        {comCarrossel.has(post.slug) && (
-                                            <p className="text-sm mt-2">
-                                                <Link href={`/admin/social/${post.slug}`} className="font-semibold text-[var(--primary-color)] underline underline-offset-4">
-                                                    Tem carrossel de {comCarrossel.get(post.slug)} slides: ver e aprovar os dois juntos
-                                                </Link>
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    {!post.rascunho && (
-                                        <div className="flex flex-col sm:flex-row sm:items-end gap-3">
-                                            <form action={acaoAprovar} className="flex flex-col sm:flex-row sm:items-end gap-3">
-                                                <input type="hidden" name="slug" value={post.slug} />
-                                                <div>
-                                                    <label htmlFor={`quando-${post.slug}`} className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                                                        Data e hora (Brasília)
-                                                    </label>
-                                                    <input
-                                                        id={`quando-${post.slug}`}
-                                                        name="quando"
-                                                        type="datetime-local"
-                                                        required
-                                                        defaultValue={utcParaBrasilia(quando)}
-                                                        className="px-3 py-2.5 rounded-lg bg-[var(--bg-primary)] border-2 border-[var(--border-color)] text-[var(--text-primary)] outline-none focus:border-[var(--primary-color)]"
-                                                    />
+                    {resultado.itens.length > 0 && (
+                        <Tabela rotulo="Posts do blog">
+                            {resultado.itens.map((post) => {
+                                const linha = agenda[post.slug];
+                                const estado = estadoDe(post);
+                                const aprovado = estado === "agendado" || estado === "publicado";
+                                const quando = linha?.quando_utc ?? post.publicadoEm;
+                                const id = `post-${post.slug}`;
+                                const aberta = abrir === post.slug;
+                                const pecas = comCarrossel.get(post.slug);
+                                return (
+                                    <Linha
+                                        key={post.slug}
+                                        id={id}
+                                        titulo={post.titulo}
+                                        detalhe={`${CATEGORIAS[post.categoria].nome}${pecas ? ` · com carrossel de ${pecas.slides} slides${pecas.reels ? ", Reels" : ""}${pecas.linkedin ? " e LinkedIn" : ""}` : " · só o post do blog"}`}
+                                        aviso={estado === "rascunho" ? "Tem a linha Rascunho: sim. Tire a linha do arquivo para poder aprovar." : undefined}
+                                        quando={estado === "pendente" ? `Sugerido: ${dataCurta(post.publicadoEm)}` : estado === "rascunho" ? "Sem data" : dataCurta(quando)}
+                                        selo={<Selo texto={ROTULO[estado].texto} cor={ROTULO[estado].cor} />}
+                                        acoes={
+                                            estado === "rascunho" ? null : (
+                                                <>
+                                                    <BotaoDaSanfona id={id} href={enderecoDaSanfona("/admin/agenda", parametros, aberta ? "" : post.slug, id)} aberta={aberta} rotulo={estado === "pendente" ? "Aprovar" : "Mudar horário"} primario />
+                                                    {estado === "agendado" && (
+                                                        <form action={acaoDesaprovar}>
+                                                            <input type="hidden" name="slug" value={post.slug} />
+                                                            <button type="submit" className={botaoSimples}>
+                                                                Desaprovar
+                                                            </button>
+                                                        </form>
+                                                    )}
+                                                    {estado === "publicado" && (
+                                                        <Link href={`/blog/${post.slug}`} target="_blank" rel="noopener noreferrer" className={botaoSimples}>
+                                                            Ver no blog
+                                                        </Link>
+                                                    )}
+                                                </>
+                                            )
+                                        }
+                                        painel={
+                                            aberta && estado !== "rascunho" ? (
+                                                <div className="space-y-6">
+                                                    <div>
+                                                        <h4 className="text-base font-bold mb-1">{pecas ? "Só o post do blog" : "Post do blog"}</h4>
+                                                        <p className="text-sm text-[var(--text-secondary)] mb-3">
+                                                            {estado === "publicado" && `No ar desde ${dataCurta(quando)}. Mudar a data para o futuro tira o post do site até lá.`}
+                                                            {estado === "agendado" && `Entra no ar em ${dataCurta(quando)}.`}
+                                                            {estado === "pendente" && (pecas ? "Para aprovar o post junto com o carrossel, use o bloco Aprovar, mais abaixo." : "Escolha a data e a hora e aprove.")}
+                                                        </p>
+                                                        <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+                                                            <form action={acaoAprovar} className="flex flex-col sm:flex-row sm:items-end gap-3">
+                                                                <input type="hidden" name="slug" value={post.slug} />
+                                                                <div>
+                                                                    <label htmlFor={`quando-${post.slug}`} className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                                                                        Data e hora (Brasília)
+                                                                    </label>
+                                                                    <input
+                                                                        id={`quando-${post.slug}`}
+                                                                        name="quando"
+                                                                        type="datetime-local"
+                                                                        required
+                                                                        defaultValue={utcParaBrasilia(quando)}
+                                                                        className="min-h-11 px-3 rounded-lg bg-[var(--bg-primary)] border-2 border-[var(--border-color)] text-[var(--text-primary)] outline-none focus:border-[var(--primary-color)]"
+                                                                    />
+                                                                </div>
+                                                                <button type="submit" className={pecas && !aprovado ? botaoSimples : botaoPrimario}>
+                                                                    {aprovado ? "Salvar nova data" : "Aprovar só o post"}
+                                                                </button>
+                                                            </form>
+                                                            {estado === "publicado" && (
+                                                                <form action={acaoDesaprovar}>
+                                                                    <input type="hidden" name="slug" value={post.slug} />
+                                                                    <button type="submit" className={botaoSimples}>
+                                                                        Desaprovar e tirar do ar
+                                                                    </button>
+                                                                </form>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                    {pecas && <PainelDoRoteiro slug={post.slug} embutido />}
                                                 </div>
-                                                <button type="submit" className="px-5 py-2.5 rounded-lg font-semibold text-white bg-gradient-to-r from-[var(--primary-color)] to-[var(--secondary-color)]">
-                                                    {aprovado ? "Salvar nova data" : "Aprovar"}
-                                                </button>
-                                            </form>
-                                            {aprovado && (
-                                                <form action={acaoDesaprovar}>
-                                                    <input type="hidden" name="slug" value={post.slug} />
-                                                    <button type="submit" className="px-5 py-2.5 rounded-lg font-semibold border-2 border-[var(--border-color)] hover:border-[var(--primary-color)]">
-                                                        Desaprovar
-                                                    </button>
-                                                </form>
-                                            )}
-                                        </div>
-                                    )}
-                                </div>
-                            </li>
-                        );
-                    })}
-                </ul>
+                                            ) : undefined
+                                        }
+                                    />
+                                );
+                            })}
+                        </Tabela>
+                    )}
                     <Paginacao {...lista} resultado={resultado} oQue="posts" />
                 </section>
             )}

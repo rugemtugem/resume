@@ -80,3 +80,15 @@ export function enderecoDaLista(base: string, parametros: Parametros, prefixo: s
     const texto = consulta.toString();
     return `${base}${texto ? `?${texto}` : ""}${ancora ? `#${ancora}` : ""}`;
 }
+
+/** Endereço da mesma tela com outra linha aberta na sanfona (ou nenhuma, com slug vazio). Mantém busca, filtro e página. */
+export function enderecoDaSanfona(base: string, parametros: Parametros, slug: string, ancora: string): string {
+    const consulta = new URLSearchParams();
+    for (const [chave, valor] of Object.entries(parametros)) {
+        const v = um(valor);
+        if (v && chave !== "abrir") consulta.set(chave, v);
+    }
+    if (slug) consulta.set("abrir", slug);
+    const texto = consulta.toString();
+    return `${base}${texto ? `?${texto}` : ""}#${ancora}`;
+}

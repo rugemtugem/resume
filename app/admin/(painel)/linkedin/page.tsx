@@ -1,21 +1,16 @@
 import { ControlesDaLista, Paginacao, SemResultado } from "../lista";
+import { Linha, Selo, Tabela, botaoPrimario, dataCurta } from "../tabela";
 import { filtrarEPaginar, lerPedido } from "@/lib/admin/lista";
 import type { Parametros } from "@/lib/admin/lista";
 import { horaAtual } from "@/lib/agenda";
 import { exigirAdmin } from "@/lib/admin/sessao";
 import { utcParaBrasilia } from "@/lib/admin/seguranca";
-import { dataPorExtenso } from "@/lib/blog";
 import { usandoLinkedinFalso } from "@/lib/linkedin/api";
 import { contaDoLinkedin, filaDoLinkedin } from "@/lib/linkedin/fila";
 import { enderecoDeRetorno, oauthConfigurado, renovaSozinho } from "@/lib/linkedin/oauth";
 import { enderecoDoPost } from "@/lib/linkedin/regras";
 import { acaoCancelarNoLinkedin, acaoDesconectarLinkedin, acaoTentarDeNovoNoLinkedin } from "./acoes";
 import { FormularioDeTokenDoLinkedin, FormularioDoLinkedin } from "./formularios";
-
-function horaDeBrasilia(iso: string): string {
-    const d = new Date(Date.parse(iso) - 3 * 3600e3);
-    return `${dataPorExtenso(iso)}, ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
-}
 
 const ROTULO: Record<string, { texto: string; cor: string }> = {
     agendado: { texto: "Agendado", cor: "bg-sky-500/15 text-sky-500" },
@@ -142,58 +137,46 @@ export default async function LinkedinPage({ searchParams }: { searchParams: Pro
                     <>
                     <ControlesDaLista {...listaFila} pedido={pedidoFila} resultado={resFila} oQue="posts" rotuloDaBusca="Buscar na fila por título ou texto" filtros={[["agendado", "Agendados"], ["publicando", "Publicando"], ["publicado", "Publicados"], ["erro", "Com erro"]]} />
                     {resFila.itens.length === 0 && <SemResultado {...listaFila} pedido={pedidoFila} />}
-                    <ul className="space-y-4">
-                        {resFila.itens.map((post) => (
-                            <li key={post.id} className={cartao}>
-                                <div className="flex flex-col lg:flex-row lg:items-center gap-5">
-                                    {post.midias.filter((nome) => !nome.endsWith(".pdf")).length > 0 && (
-                                        <div className="flex gap-2 shrink-0">
-                                            {post.midias.slice(0, 3).map((nome) => (
-                                                // eslint-disable-next-line @next/next/no-img-element -- mídia da pasta de dados, servida por /m
-                                                <img key={nome} src={`/m/${nome}`} alt="" width={72} height={90} className="w-[72px] h-[90px] object-cover rounded-lg border border-[var(--border-color)]" />
-                                            ))}
-                                        </div>
-                                    )}
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex flex-wrap items-center gap-2 mb-2">
-                                            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${ROTULO[post.status]?.cor ?? ""}`}>{ROTULO[post.status]?.texto ?? post.status}</span>
-                                            <span className="text-xs text-[var(--text-secondary)]">{post.midias.length === 0 ? "Só texto" : post.midias[0].endsWith(".pdf") ? "Carrossel em documento (PDF)" : post.midias.length === 1 ? "1 imagem" : `${post.midias.length} imagens`}</span>
-                                        </div>
-                                        <h3 className="text-lg font-bold leading-snug">{post.titulo}</h3>
-                                        <p className="text-sm text-[var(--text-secondary)] mt-1 line-clamp-2 break-words">{post.texto}</p>
-                                        <p className="text-sm text-[var(--text-secondary)] mt-1">
-                                            {post.status === "publicado" && post.publicado_em ? `Publicado em ${horaDeBrasilia(post.publicado_em)}.` : `Marcado para ${horaDeBrasilia(post.quando_utc)}.`}
-                                            {post.status !== "publicado" && post.tentativas > 0 ? ` Tentativas: ${post.tentativas} de 3.` : ""}
-                                        </p>
-                                        {post.erro && post.status !== "publicado" && <p className="text-sm text-red-500 mt-2">{post.erro}</p>}
-                                    </div>
-                                    <div className="flex flex-wrap gap-3">
-                                        {post.status === "publicado" && post.post_urn && (
-                                            <a href={enderecoDoPost(post.post_urn)} target="_blank" rel="noopener noreferrer" className={botaoSimples}>
-                                                Ver no LinkedIn
-                                            </a>
-                                        )}
-                                        {post.status === "erro" && (
-                                            <form action={acaoTentarDeNovoNoLinkedin}>
-                                                <input type="hidden" name="id" value={post.id} />
-                                                <button type="submit" className="px-5 py-2.5 rounded-lg font-semibold text-white bg-gradient-to-r from-[var(--primary-color)] to-[var(--secondary-color)]">
-                                                    Tentar de novo
-                                                </button>
-                                            </form>
-                                        )}
-                                        {(post.status === "agendado" || post.status === "erro") && (
-                                            <form action={acaoCancelarNoLinkedin}>
-                                                <input type="hidden" name="id" value={post.id} />
-                                                <button type="submit" className={botaoSimples}>
-                                                    Cancelar
-                                                </button>
-                                            </form>
-                                        )}
-                                    </div>
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
+                    {resFila.itens.length > 0 && (
+                        <Tabela rotulo="Fila do LinkedIn">
+                            {resFila.itens.map((post) => (
+                                <Linha
+                                    key={post.id}
+                                    id={`li-${post.id}`}
+                                    titulo={post.titulo}
+                                    detalhe={`${post.midias.length === 0 ? "Só texto" : post.midias[0].endsWith(".pdf") ? "Carrossel em documento (PDF)" : post.midias.length === 1 ? "1 imagem" : `${post.midias.length} imagens`}${post.status !== "publicado" && post.tentativas > 0 ? ` · tentativas: ${post.tentativas} de 3` : ""} · ${post.texto.slice(0, 90)}${post.texto.length > 90 ? "…" : ""}`}
+                                    aviso={post.erro && post.status !== "publicado" ? post.erro : undefined}
+                                    quando={dataCurta(post.status === "publicado" && post.publicado_em ? post.publicado_em : post.quando_utc)}
+                                    selo={<Selo texto={ROTULO[post.status]?.texto ?? post.status} cor={ROTULO[post.status]?.cor ?? ""} />}
+                                    acoes={
+                                        <>
+                                            {post.status === "publicado" && post.post_urn && (
+                                                <a href={enderecoDoPost(post.post_urn)} target="_blank" rel="noopener noreferrer" className={botaoSimples}>
+                                                    Ver no LinkedIn
+                                                </a>
+                                            )}
+                                            {post.status === "erro" && (
+                                                <form action={acaoTentarDeNovoNoLinkedin}>
+                                                    <input type="hidden" name="id" value={post.id} />
+                                                    <button type="submit" className={botaoPrimario}>
+                                                        Tentar de novo
+                                                    </button>
+                                                </form>
+                                            )}
+                                            {(post.status === "agendado" || post.status === "erro") && (
+                                                <form action={acaoCancelarNoLinkedin}>
+                                                    <input type="hidden" name="id" value={post.id} />
+                                                    <button type="submit" className={botaoSimples}>
+                                                        Cancelar
+                                                    </button>
+                                                </form>
+                                            )}
+                                        </>
+                                    }
+                                />
+                            ))}
+                        </Tabela>
+                    )}
                     <Paginacao {...listaFila} resultado={resFila} oQue="posts" />
                     </>
                 )}
