@@ -9,6 +9,7 @@ const ITENS: { href: string; nome: string; tambem?: string }[] = [
     { href: "/admin/agenda", nome: "Agenda do blog" },
     { href: "/admin/instagram", nome: "Instagram", tambem: "/admin/social" },
     { href: "/admin/linkedin", nome: "LinkedIn" },
+    { href: "/admin/links", nome: "Links" },
     { href: "/admin/metricas", nome: "Métricas" },
 ];
 

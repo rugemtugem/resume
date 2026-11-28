@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
             {
                 userAgent: "*",
                 allow: "/",
-                disallow: ["/api/", "/admin", "/m/", "/s/"],
+                disallow: ["/api/", "/admin", "/m/", "/s/", "/r/"],
             },
         ],
         sitemap: "https://rugemtugem.dev/sitemap.xml",

@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { CalendarCheck, ChartNoAxesColumn, GalleryHorizontal, Globe, Palette, Users } from "lucide-react";
+import { CalendarCheck, ChartNoAxesColumn, GalleryHorizontal, Globe, Link2, Palette, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { agendaDoBlog, horaAtual, ultimoBatimento } from "@/lib/agenda";
 import { exigirAdmin } from "@/lib/admin/sessao";
 import { todosOsPosts } from "@/lib/blog";
 import { contaConectada, filaDoInstagram } from "@/lib/instagram/fila";
 import { contaDoLinkedin, filaDoLinkedin } from "@/lib/linkedin/fila";
+import { todosOsLinks } from "@/lib/links";
 import { roteirosSociais } from "@/lib/social";
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
@@ -43,6 +44,8 @@ export default async function InicioDoPainel() {
     const liAgendados = filaLi.filter((p) => p.status === "agendado").length;
     const liComErro = filaLi.filter((p) => p.status === "erro").length;
 
+    const links = todosOsLinks();
+
     const batimento = ultimoBatimento();
     const minutos = batimento ? Math.round((agora - Date.parse(batimento.em)) / 60e3) : null;
     const agendadorParado = minutos === null || minutos > 15;
@@ -73,6 +76,13 @@ export default async function InicioDoPainel() {
             resumo: contaDoLinkedin() ? `${plural(liAgendados, "post agendado", "posts agendados")}.` : "Nenhuma conta conectada.",
         },
         {
+            href: "/admin/links",
+            nome: "Links curtos",
+            texto: "Endereços curtos para a bio e os destaques, com contagem de cliques.",
+            icone: Link2,
+            resumo: `${plural(links.length, "link", "links")}, ${plural(links.reduce((soma, l) => soma + l.cliques30, 0), "clique", "cliques")} em 30 dias.`,
+        },
+        {
             href: "/admin/metricas",
             nome: "Métricas",
             texto: "Visitas, buscas, pedidos de contato e o resultado das redes.",
@@ -97,7 +107,7 @@ export default async function InicioDoPainel() {
                 </p>
             </div>
 
-            <ul className="grid gap-4 sm:grid-cols-2">
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {cartoes.map(({ href, nome, texto, icone: Icone, pendente, resumo }) => (
                     <li key={href}>
                         <Link
