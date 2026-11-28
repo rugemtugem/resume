@@ -1,21 +1,16 @@
-import Link from "next/link";
 import { horaAtual } from "@/lib/agenda";
 import { exigirAdmin } from "@/lib/admin/sessao";
 import { utcParaBrasilia } from "@/lib/admin/seguranca";
-import { dataPorExtenso } from "@/lib/blog";
 import { contaConectada, cotaDaConta, filaDoInstagram } from "@/lib/instagram/fila";
 import { usandoApiFalsa } from "@/lib/instagram/graph";
 import { roteirosSociais } from "@/lib/social";
-import { filtrarEPaginar, lerPedido } from "@/lib/admin/lista";
+import { enderecoDaSanfona, filtrarEPaginar, lerPedido } from "@/lib/admin/lista";
 import type { Parametros } from "@/lib/admin/lista";
 import { acaoCancelar, acaoDesconectar, acaoTentarDeNovo } from "./acoes";
 import { ControlesDaLista, Paginacao, SemResultado } from "../lista";
+import { PainelDoRoteiro } from "../social/[slug]/painel";
+import { BotaoDaSanfona, Linha, Selo, Tabela, botaoPrimario, botaoSimples, dataCurta } from "../tabela";
 import { FormularioDeAgendamento, FormularioDeToken } from "./formularios";
-
-function horaDeBrasilia(iso: string): string {
-    const d = new Date(Date.parse(iso) - 3 * 3600e3);
-    return `${dataPorExtenso(iso)}, ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
-}
 
 const ROTULO: Record<string, { texto: string; cor: string }> = {
     agendado: { texto: "Agendado", cor: "bg-sky-500/15 text-sky-500" },
@@ -25,6 +20,12 @@ const ROTULO: Record<string, { texto: string; cor: string }> = {
 };
 
 const cartao = "rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-5 md:p-6";
+
+const SITUACAO: Record<string, { texto: string; cor: string }> = {
+    ...ROTULO,
+    aprovar: { texto: "Aguardando aprovação", cor: "bg-amber-500/15 text-amber-500" },
+    pendencia: { texto: "Com pendência", cor: "bg-red-500/15 text-red-500" },
+};
 
 const NOME_DO_TIPO: Record<string, string> = { imagem: "imagem", carrossel: "carrossel", reels: "reels" };
 
@@ -38,6 +39,7 @@ export default async function InstagramPage({ searchParams }: { searchParams: Pr
     const agora = horaAtual();
     const amanha = utcParaBrasilia(new Date(agora + 24 * 3600e3).toISOString());
     const parametros = await searchParams;
+    const abrir = String(parametros.abrir || "");
     // Situação de cada roteiro: pendência no arquivo, o estado do carrossel na fila ou ainda sem aprovação.
     const situacaoDoRoteiro = (r: (typeof roteiros)[number]) => (r.problemas.length > 0 ? "pendencia" : (fila.find((p) => p.slug === r.slug && p.tipo === "carrossel")?.status ?? "aprovar"));
     const pedidoRoteiros = lerPedido(parametros, "r");
@@ -86,32 +88,36 @@ export default async function InstagramPage({ searchParams }: { searchParams: Pr
 
             <section className={`${cartao} scroll-mt-24`} id="roteiros">
                 <h2 className="text-xl font-bold mb-2">Carrosséis prontos</h2>
-                <p className="text-sm text-[var(--text-secondary)] mb-4">Roteiros da pasta content/social. Abra para ver os slides e aprovar.</p>
+                <p className="text-sm text-[var(--text-secondary)] mb-4">Roteiros da pasta content/social. Cada linha abre aqui mesmo, com os slides, o Reels, o LinkedIn e a aprovação.</p>
                 {roteiros.length === 0 ? (
                     <p className="text-sm text-[var(--text-secondary)]">Nenhum roteiro na pasta.</p>
                 ) : (
                     <>
                     <ControlesDaLista {...listaRoteiros} pedido={pedidoRoteiros} resultado={resRoteiros} oQue="roteiros" rotuloDaBusca="Buscar roteiro por tema" filtros={[["aprovar", "Aguardando aprovação"], ["agendado", "Agendados"], ["publicado", "Publicados"], ["erro", "Com erro"], ["pendencia", "Com pendência"]]} />
                     {resRoteiros.itens.length === 0 && <SemResultado {...listaRoteiros} pedido={pedidoRoteiros} />}
-                    <ul className="divide-y divide-[var(--border-color)]">
-                        {resRoteiros.itens.map(({ slug, roteiro, problemas }) => {
-                            const daFila = fila.find((p) => p.slug === slug && p.tipo === "carrossel");
-                            const estado = problemas.length > 0 ? "Com pendência no arquivo" : daFila ? (ROTULO[daFila.status]?.texto ?? daFila.status) : "Aguardando aprovação";
-                            return (
-                                <li key={slug} className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                                    <div className="min-w-0">
-                                        <p className="font-semibold">{roteiro.tema || slug}</p>
-                                        <p className="text-xs text-[var(--text-secondary)]">
-                                            {roteiro.slides.length} slides. {estado}.
-                                        </p>
-                                    </div>
-                                    <Link href={`/admin/social/${slug}`} className="shrink-0 px-5 py-2.5 rounded-lg font-semibold border-2 border-[var(--border-color)] hover:border-[var(--primary-color)] text-center">
-                                        Ver e aprovar
-                                    </Link>
-                                </li>
-                            );
-                        })}
-                    </ul>
+                    {resRoteiros.itens.length > 0 && (
+                        <Tabela rotulo="Roteiros" primeira="Roteiro">
+                            {resRoteiros.itens.map(({ slug, roteiro, problemas }) => {
+                                const daFila = fila.find((p) => p.slug === slug && p.tipo === "carrossel");
+                                const situacao = problemas.length > 0 ? "pendencia" : (daFila?.status ?? "aprovar");
+                                const id = `roteiro-${slug}`;
+                                const aberta = abrir === slug;
+                                return (
+                                    <Linha
+                                        key={slug}
+                                        id={id}
+                                        titulo={roteiro.tema || slug}
+                                        detalhe={`${roteiro.categoria || "Sem linha"} · ${roteiro.slides.length} slides${roteiro.reels ? " · Reels" : ""}${roteiro.linkedin ? " · LinkedIn" : ""}`}
+                                        aviso={problemas.length > 0 ? "O arquivo tem pendência. Abra para ver o que corrigir." : undefined}
+                                        quando={daFila ? dataCurta(daFila.status === "publicado" && daFila.publicado_em ? daFila.publicado_em : daFila.quando_utc) : "Sem data"}
+                                        selo={<Selo texto={SITUACAO[situacao]?.texto ?? situacao} cor={SITUACAO[situacao]?.cor ?? ""} />}
+                                        acoes={<BotaoDaSanfona id={id} href={enderecoDaSanfona("/admin/instagram", parametros, aberta ? "" : slug, id)} aberta={aberta} rotulo={situacao === "aprovar" ? "Ver e aprovar" : "Abrir"} primario={situacao === "aprovar"} />}
+                                        painel={aberta ? <PainelDoRoteiro slug={slug} embutido /> : undefined}
+                                    />
+                                );
+                            })}
+                        </Tabela>
+                    )}
                     <Paginacao {...listaRoteiros} resultado={resRoteiros} oQue="roteiros" />
                     </>
                 )}
@@ -132,58 +138,46 @@ export default async function InstagramPage({ searchParams }: { searchParams: Pr
                     <>
                     <ControlesDaLista {...listaFila} pedido={pedidoFila} resultado={resFila} oQue="publicações" rotuloDaBusca="Buscar na fila por título ou legenda" filtros={[["agendado", "Agendadas"], ["publicando", "Publicando"], ["publicado", "Publicadas"], ["erro", "Com erro"]]} />
                     {resFila.itens.length === 0 && <SemResultado {...listaFila} pedido={pedidoFila} />}
-                    <ul className="space-y-4">
-                        {resFila.itens.map((post) => (
-                            <li key={post.id} className={cartao}>
-                                <div className="flex flex-col lg:flex-row lg:items-center gap-5">
-                                    <div className="flex gap-2 shrink-0">
-                                        {post.midias
-                                            .filter((nome) => !nome.endsWith(".mp4"))
-                                            .slice(0, 3)
-                                            .map((nome) => (
-                                                // eslint-disable-next-line @next/next/no-img-element -- mídia da pasta de dados, servida por /m
-                                                <img key={nome} src={`/m/${nome}`} alt="" width={72} height={post.tipo === "reels" ? 128 : 90} className={`w-[72px] ${post.tipo === "reels" ? "h-[128px]" : "h-[90px]"} object-cover rounded-lg border border-[var(--border-color)]`} />
-                                            ))}
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex flex-wrap items-center gap-2 mb-2">
-                                            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${ROTULO[post.status]?.cor ?? ""}`}>{ROTULO[post.status]?.texto ?? post.status}</span>
-                                            <span className="text-xs text-[var(--text-secondary)]">{post.tipo === "reels" ? "Reels" : post.tipo === "carrossel" ? `Carrossel de ${post.midias.length} imagens` : "Imagem"}</span>
-                                        </div>
-                                        <h3 className="text-lg font-bold leading-snug">{post.titulo}</h3>
-                                        <p className="text-sm text-[var(--text-secondary)] mt-1">
-                                            {post.status === "publicado" && post.publicado_em ? `Publicado em ${horaDeBrasilia(post.publicado_em)}.` : `Marcado para ${horaDeBrasilia(post.quando_utc)}.`}
-                                            {post.status !== "publicado" && post.tentativas > 0 ? ` Tentativas: ${post.tentativas} de 3.` : ""}
-                                        </p>
-                                        {post.erro && post.status !== "publicado" && <p className="text-sm text-red-500 mt-2">{post.erro}</p>}
-                                    </div>
-                                    <div className="flex flex-wrap gap-3">
-                                        {post.status === "publicado" && post.permalink && (
-                                            <a href={post.permalink} target="_blank" rel="noopener noreferrer" className="px-5 py-2.5 rounded-lg font-semibold border-2 border-[var(--border-color)] hover:border-[var(--primary-color)]">
-                                                Ver no Instagram
-                                            </a>
-                                        )}
-                                        {post.status === "erro" && (
-                                            <form action={acaoTentarDeNovo}>
-                                                <input type="hidden" name="id" value={post.id} />
-                                                <button type="submit" className="px-5 py-2.5 rounded-lg font-semibold text-white bg-gradient-to-r from-[var(--primary-color)] to-[var(--secondary-color)]">
-                                                    Tentar de novo
-                                                </button>
-                                            </form>
-                                        )}
-                                        {(post.status === "agendado" || post.status === "erro") && (
-                                            <form action={acaoCancelar}>
-                                                <input type="hidden" name="id" value={post.id} />
-                                                <button type="submit" className="px-5 py-2.5 rounded-lg font-semibold border-2 border-[var(--border-color)] hover:border-[var(--primary-color)]">
-                                                    Cancelar
-                                                </button>
-                                            </form>
-                                        )}
-                                    </div>
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
+                    {resFila.itens.length > 0 && (
+                        <Tabela rotulo="Fila do Instagram" primeira="Publicação">
+                            {resFila.itens.map((post) => (
+                                <Linha
+                                    key={post.id}
+                                    id={`ig-${post.id}`}
+                                    titulo={post.titulo}
+                                    detalhe={`${post.tipo === "reels" ? "Reels" : post.tipo === "carrossel" ? `Carrossel de ${post.midias.length} imagens` : "Imagem"}${post.status !== "publicado" && post.tentativas > 0 ? ` · tentativas: ${post.tentativas} de 3` : ""}`}
+                                    aviso={post.erro && post.status !== "publicado" ? post.erro : undefined}
+                                    quando={dataCurta(post.status === "publicado" && post.publicado_em ? post.publicado_em : post.quando_utc)}
+                                    selo={<Selo texto={ROTULO[post.status]?.texto ?? post.status} cor={ROTULO[post.status]?.cor ?? ""} />}
+                                    acoes={
+                                        <>
+                                            {post.status === "publicado" && post.permalink && (
+                                                <a href={post.permalink} target="_blank" rel="noopener noreferrer" className={botaoSimples}>
+                                                    Ver no Instagram
+                                                </a>
+                                            )}
+                                            {post.status === "erro" && (
+                                                <form action={acaoTentarDeNovo}>
+                                                    <input type="hidden" name="id" value={post.id} />
+                                                    <button type="submit" className={botaoPrimario}>
+                                                        Tentar de novo
+                                                    </button>
+                                                </form>
+                                            )}
+                                            {(post.status === "agendado" || post.status === "erro") && (
+                                                <form action={acaoCancelar}>
+                                                    <input type="hidden" name="id" value={post.id} />
+                                                    <button type="submit" className={botaoSimples}>
+                                                        Cancelar
+                                                    </button>
+                                                </form>
+                                            )}
+                                        </>
+                                    }
+                                />
+                            ))}
+                        </Tabela>
+                    )}
                     <Paginacao {...listaFila} resultado={resFila} oQue="publicações" />
                     </>
                 )}
