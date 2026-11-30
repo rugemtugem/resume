@@ -7,6 +7,7 @@ import { manutencaoDiaria, publicarVencidosDoInstagram } from "@/lib/instagram/f
 import { publicarVencidosDoLinkedin } from "@/lib/linkedin/fila";
 import { capturarRedes } from "@/lib/metricas/redes";
 import { renovarLinkedinSePreciso } from "@/lib/linkedin/oauth";
+import { atualizarIndexacao } from "@/lib/seo/indexacao";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -65,6 +66,16 @@ export async function POST(request: Request) {
             if (redes) partes.push(redes);
             const renovacao = await renovarLinkedinSePreciso();
             if (renovacao) partes.push(renovacao);
+            // Uma vez por dia, pergunta ao Google como cada página do sitemap está no índice.
+            try {
+                const indexacao = await atualizarIndexacao();
+                if (indexacao.lidas + indexacao.erros > 0) {
+                    partes.push(`Indexação: ${indexacao.lidas} páginas lidas${indexacao.erros > 0 ? `, ${indexacao.erros} com erro` : ""}.`);
+                    revalidatePath("/admin/indexacao");
+                }
+            } catch (erro) {
+                console.error("Indexação:", erro instanceof Error ? erro.message : erro);
+            }
         }
 
         registrarBatimento(partes.length > 0 ? partes.join(" ") : "Nada para publicar.");

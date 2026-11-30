@@ -45,6 +45,7 @@ CREATE INDEX IF NOT EXISTS ix_contato_tentativa ON contato_tentativa(ip, em);
 CREATE TABLE IF NOT EXISTS config (chave TEXT PRIMARY KEY, valor TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS story_clique (dia TEXT NOT NULL, slug TEXT NOT NULL, cliques INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, slug));
 CREATE TABLE IF NOT EXISTS link_curto (codigo TEXT PRIMARY KEY, titulo TEXT NOT NULL, destino TEXT NOT NULL, utm_source TEXT NOT NULL DEFAULT '', utm_medium TEXT NOT NULL DEFAULT '', utm_campaign TEXT NOT NULL DEFAULT '', criado_em TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS indexacao (url TEXT PRIMARY KEY, lida_em TEXT NOT NULL, dados TEXT NOT NULL DEFAULT '{}', erro TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS link_clique (dia TEXT NOT NULL, codigo TEXT NOT NULL, cliques INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, codigo));
 `;
 

@@ -224,3 +224,14 @@ export async function lerGsc(cfg: Configuracao, p: Periodo): Promise<DadosDoGsc>
 }
 
 export const usandoGoogleFalso = () => enderecosDoGoogle(process.env).falsa;
+
+/**
+ * Pergunta ao Search Console como uma página está no índice do Google (inspeção de URL).
+ * Funciona com a permissão de leitura. O limite do Google é de 2.000 consultas por dia por propriedade.
+ */
+export async function inspecionarUrl(cfg: Configuracao, url: string): Promise<Record<string, unknown>> {
+    if (!cfg.chave || !cfg.site) throw new Error("Search Console não configurado.");
+    const token = await tokenDeAcesso(cfg.chave);
+    const base = enderecosDoGoogle(process.env).gsc.replace(/\/webmasters\/v3$/, "/v1");
+    return pedir(token, `${base}/urlInspection/index:inspect`, { inspectionUrl: url, siteUrl: cfg.site, languageCode: "pt-BR" });
+}

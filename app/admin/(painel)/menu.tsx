@@ -11,6 +11,7 @@ const ITENS: { href: string; nome: string; tambem?: string }[] = [
     { href: "/admin/linkedin", nome: "LinkedIn" },
     { href: "/admin/links", nome: "Links" },
     { href: "/admin/metricas", nome: "Métricas" },
+    { href: "/admin/indexacao", nome: "Indexação" },
 ];
 
 const base = "inline-flex items-center min-h-11 px-3 rounded-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary-color)]";

@@ -92,6 +92,15 @@ async function google(req, res, url) {
   }
   if (/^\/analyticsdata\/v1beta\/properties\/\d+:runReport$/.test(caminho)) return responder(res, 200, relatorioDoGa4(pedido));
 
+  // Inspeção de URL: a maioria indexada, uma fora do índice e uma que o Google ainda não conhece.
+  if (caminho === "/searchconsole/v1/urlInspection/index:inspect") {
+    const u = String(pedido.inspectionUrl || "");
+    if (!u.startsWith("https://rugemtugem.dev")) return responder(res, 400, { error: { message: "URL fora da propriedade" } });
+    const base = { robotsTxtState: "ALLOWED", indexingState: "INDEXING_ALLOWED", pageFetchState: "SUCCESSFUL", googleCanonical: u, userCanonical: u, crawledAs: "MOBILE" };
+    if (u.endsWith("/privacidade")) return responder(res, 200, { inspectionResult: { indexStatusResult: { ...base, verdict: "NEUTRAL", coverageState: "Rastreada, mas não indexada no momento", lastCrawlTime: new Date(Date.now() - 3 * DIA).toISOString() } } });
+    if (u.includes("/blog/sistema-sob-medida")) return responder(res, 200, { inspectionResult: { indexStatusResult: { verdict: "NEUTRAL", coverageState: "O Google não conhece este URL", robotsTxtState: "ROBOTS_TXT_STATE_UNSPECIFIED", indexingState: "INDEXING_STATE_UNSPECIFIED", pageFetchState: "PAGE_FETCH_STATE_UNSPECIFIED" } } });
+    return responder(res, 200, { inspectionResult: { indexStatusResult: { ...base, verdict: "PASS", coverageState: "Enviada e indexada", lastCrawlTime: new Date(Date.now() - DIA).toISOString() } } });
+  }
   if (/^\/searchconsole\/webmasters\/v3\/sites\/[^/]+\/searchAnalytics\/query$/.test(caminho)) {
     const dias = diasDe(pedido.startDate, pedido.endDate);
     const linha = (keys, ds) => { const cliques = somaDe(ds, cliquesDoDia); return { ...(keys ? { keys } : {}), clicks: cliques, impressions: cliques * 14 + 30 * ds.length, ctr: 0.06, position: 17.4 - (ds.length % 5) * 0.3 }; };
