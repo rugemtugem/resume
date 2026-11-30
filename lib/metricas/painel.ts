@@ -1,4 +1,5 @@
 import { ultimoBatimento } from "@/lib/agenda";
+import { paginasDoSite } from "@/lib/seo/paginas";
 import { banco } from "@/lib/db";
 import { configuracaoDoGoogle, lerGa4, lerGsc } from "@/lib/metricas/google";
 import type { DadosDoGa4, DadosDoGsc } from "@/lib/metricas/google";
@@ -6,6 +7,15 @@ import { metaAutomatica, periodoDe, serieCompleta, ultimos7, variacao } from "@/
 import type { Periodo } from "@/lib/metricas/regras";
 import { lerRedes } from "@/lib/metricas/redes";
 import type { Redes } from "@/lib/metricas/redes";
+
+/**
+ * Fica só com as páginas que o site tem hoje. O Google Analytics guarda para sempre visitas a endereços de
+ * teste e ao painel, que só confundem a lista.
+ */
+function paginasQueExistem(paginas: { caminho: string; visualizacoes: number }[]): { caminho: string; visualizacoes: number }[] {
+    const validas = new Set([...paginasDoSite().map((p) => p.caminho || "/"), "/resume"]);
+    return paginas.filter((p) => validas.has(p.caminho.replace(/(.)\/+$/, "$1"))).slice(0, 8);
+}
 
 export type IdDoIndicador = "sessoes" | "buscas" | "contatos" | "leads" | "leituras";
 
@@ -151,7 +161,7 @@ export async function montarPainel(dias: number, agora = new Date()): Promise<Pa
         alertas,
         funil: ga4 ? [{ nome: "Visitas", valor: ga4.atual.sessoes }, { nome: "Cliques em contato", valor: ga4.atual.contatos }, { nome: "Pedidos de contato", valor: soma(leads) }] : null,
         canais: ga4?.canais ?? [],
-        paginas: ga4?.paginas ?? [],
+        paginas: paginasQueExistem(ga4?.paginas ?? []),
         buscas: gsc?.buscas ?? [],
         posicao: gsc ? { atual: gsc.atual.posicao, anterior: gsc.anterior.posicao } : null,
         origens,
