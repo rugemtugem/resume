@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarCheck, ChartNoAxesColumn, GalleryHorizontal, Globe, Link2, Palette, Users } from "lucide-react";
+import { CalendarCheck, ChartNoAxesColumn, GalleryHorizontal, Globe, Link2, Palette, SearchCheck, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { agendaDoBlog, horaAtual, ultimoBatimento } from "@/lib/agenda";
 import { exigirAdmin } from "@/lib/admin/sessao";
@@ -7,6 +7,7 @@ import { todosOsPosts } from "@/lib/blog";
 import { contaConectada, filaDoInstagram } from "@/lib/instagram/fila";
 import { contaDoLinkedin, filaDoLinkedin } from "@/lib/linkedin/fila";
 import { todosOsLinks } from "@/lib/links";
+import { resumoDaIndexacao } from "@/lib/seo/indexacao";
 import { roteirosSociais } from "@/lib/social";
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
@@ -45,6 +46,7 @@ export default async function InicioDoPainel() {
     const liComErro = filaLi.filter((p) => p.status === "erro").length;
 
     const links = todosOsLinks();
+    const indexacao = resumoDaIndexacao();
 
     const batimento = ultimoBatimento();
     const minutos = batimento ? Math.round((agora - Date.parse(batimento.em)) / 60e3) : null;
@@ -88,6 +90,14 @@ export default async function InicioDoPainel() {
             texto: "Visitas, buscas, pedidos de contato e o resultado das redes.",
             icone: ChartNoAxesColumn,
             resumo: "Períodos de 7, 30 e 90 dias, até ontem.",
+        },
+        {
+            href: "/admin/indexacao",
+            nome: "Indexação",
+            texto: "O sitemap e como o Google vê cada página do site.",
+            icone: SearchCheck,
+            pendente: indexacao.comProblema > 0 ? `${plural(indexacao.comProblema, "página com problema", "páginas com problema")}` : undefined,
+            resumo: indexacao.semLeitura === indexacao.total ? `${plural(indexacao.total, "página", "páginas")} no sitemap.` : `${indexacao.indexadas} de ${indexacao.total} páginas indexadas.`,
         },
     ];
     const atalhos: { href: string; nome: string; texto: string; icone: LucideIcon }[] = [
