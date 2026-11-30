@@ -6,7 +6,9 @@ import type { PostDaLista } from "@/components/blog/lista-de-posts";
 import { CATEGORIAS, capaDoPost, dataPorExtenso, postsPublicados } from "@/lib/blog";
 import { leituras } from "@/lib/blog-views";
 
-export const revalidate = 300;
+// Montada a cada visita: os posts no ar dependem da agenda, que fica no banco do servidor e não existe na hora do build.
+// Com a versão de build guardada, o site ficava sem os posts por cerca de 5 minutos depois de cada deploy.
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Blog de integração de sistemas e dicas de IA | Rugemtugem",

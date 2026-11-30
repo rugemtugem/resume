@@ -1,6 +1,8 @@
 import { postsPublicados } from "@/lib/blog";
 
-export const revalidate = 300;
+// Montada a cada visita: os posts no ar dependem da agenda, que fica no banco do servidor e não existe na hora do build.
+// Com a versão de build guardada, o site ficava sem os posts por cerca de 5 minutos depois de cada deploy.
+export const dynamic = "force-dynamic";
 
 const SITE = "https://rugemtugem.dev";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

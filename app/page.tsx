@@ -15,8 +15,9 @@ export const metadata = {
   alternates: { canonical: "/" },
 };
 
-// A seção do blog lê os posts publicados: a home se atualiza sozinha quando um post vence o horário.
-export const revalidate = 300;
+// Montada a cada visita: os posts no ar dependem da agenda, que fica no banco do servidor e não existe na hora do build.
+// Com a versão de build guardada, o site ficava sem os posts por cerca de 5 minutos depois de cada deploy.
+export const dynamic = "force-dynamic";
 
 /** Home para clientes. Experiência, habilidades e educação ficam só no /resume. */
 export default function HomePage() {
