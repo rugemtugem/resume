@@ -167,7 +167,7 @@ export async function lerGa4(cfg: Configuracao, p: Periodo): Promise<DadosDoGa4>
         dimensions: [{ name: "pagePath" }],
         metrics: [{ name: "screenPageViews" }],
         orderBys: [{ metric: { metricName: "screenPageViews" }, desc: true }],
-        limit: 8,
+        limit: 40,
     })) as Relatorio;
     dados.paginas = (paginas.rows ?? []).map((l) => ({ caminho: dim(l, 0), visualizacoes: num(l, 0) }));
 
