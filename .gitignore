@@ -51,3 +51,7 @@ skills-lock.json
 
 # dados locais (contador de leituras do blog)
 /.dados
+
+# Claude Code: ajustes pessoais ficam fora do repositório
+.claude/settings.local.json
+CLAUDE.local.md
