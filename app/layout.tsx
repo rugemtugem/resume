@@ -127,7 +127,7 @@ const jsonLd = {
         addressRegion: "SP",
         addressCountry: "BR",
       },
-      sameAs: ["https://instagram.com/rugemtugem/"],
+      sameAs: ["https://instagram.com/rugemtugem/", "https://linkedin.com/in/rugemtugem", "https://github.com/rugemtugem"],
     },
     {
       "@type": "WebSite",

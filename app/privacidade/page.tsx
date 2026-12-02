@@ -11,6 +11,19 @@ export const metadata = {
 export default function PrivacidadePage() {
   return (
     <main className="min-h-screen px-4 md:px-8 py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Início", item: "https://rugemtugem.dev" },
+              { "@type": "ListItem", position: 2, name: "Política de privacidade" },
+            ],
+          }),
+        }}
+      />
       <article className="max-w-3xl mx-auto space-y-8 text-[var(--text-secondary)] leading-relaxed">
         <p>
           <Link href="/" className="underline text-[var(--text-primary)]">

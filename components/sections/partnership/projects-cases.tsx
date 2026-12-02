@@ -58,7 +58,6 @@ export function ProjectsCases() {
                         alt={caso.client}
                         fill
                         className="object-contain"
-                        priority={index === 0}
                       />
                     </div>
                   ) : (
