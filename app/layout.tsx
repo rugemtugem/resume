@@ -22,7 +22,8 @@ const siteUrl = "https://rugemtugem.dev";
 const siteName = "Rugemtugem";
 const siteTitle = "Integração de sistemas e soluções em IA | Rugemtugem";
 const siteDescription = "A Rugemtugem conecta site, WhatsApp e sistemas da sua empresa e cria soluções em IA para o trabalho manual sumir. Diagnóstico gratuito com Fábio Rugemtugem.";
-const ogImage = "https://rugemtugem.dev/images/og_image_1.png";
+// 1200 x 630 e leve: o WhatsApp deixa de mostrar a prévia quando a imagem é pesada (a anterior tinha 1,9 MB).
+const ogImage = "https://rugemtugem.dev/images/og-rugemtugem.jpg";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
     siteName,
     locale: "pt_BR",
     type: "website",
-    images: [{ url: ogImage, width: 1536, height: 1024, alt: siteTitle, type: "image/png" }],
+    images: [{ url: ogImage, width: 1200, height: 630, alt: siteTitle, type: "image/jpeg" }],
   },
 
   twitter: {
