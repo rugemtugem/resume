@@ -38,7 +38,7 @@ export default function CasosPage() {
                     <div className="relative aspect-video rounded-2xl overflow-hidden border-2 border-[var(--border-color)] shadow-2xl bg-white p-8 transition-transform duration-300 group-hover:scale-[1.02]">
                       {d.logo && (
                         <div className="relative w-full h-full">
-                          <Image src={d.logo} alt={`Logo ${caso.client}`} fill className="object-contain" sizes="(min-width: 1024px) 560px, 100vw" priority={indice === 0} />
+                          <Image src={d.logo} alt={`Logo ${caso.client}`} fill className="object-contain" sizes="(min-width: 1024px) 560px, 100vw" />
                         </div>
                       )}
                     </div>
