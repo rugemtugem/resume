@@ -99,7 +99,7 @@ async function google(req, res, url) {
     const base = { robotsTxtState: "ALLOWED", indexingState: "INDEXING_ALLOWED", pageFetchState: "SUCCESSFUL", googleCanonical: u, userCanonical: u, crawledAs: "MOBILE" };
     if (u.endsWith("/privacidade")) return responder(res, 200, { inspectionResult: { indexStatusResult: { ...base, verdict: "NEUTRAL", coverageState: "Rastreada, mas não indexada no momento", lastCrawlTime: new Date(Date.now() - 3 * DIA).toISOString() } } });
     if (u.includes("/blog/sistema-sob-medida")) return responder(res, 200, { inspectionResult: { indexStatusResult: { verdict: "NEUTRAL", coverageState: "O Google não conhece este URL", robotsTxtState: "ROBOTS_TXT_STATE_UNSPECIFIED", indexingState: "INDEXING_STATE_UNSPECIFIED", pageFetchState: "PAGE_FETCH_STATE_UNSPECIFIED" } } });
-    return responder(res, 200, { inspectionResult: { indexStatusResult: { ...base, verdict: "PASS", coverageState: "Enviada e indexada", lastCrawlTime: new Date(Date.now() - DIA).toISOString() } } });
+    return responder(res, 200, { inspectionResult: { inspectionResultLink: "https://search.google.com/search-console/inspect?resource_id=sc-domain:rugemtugem.dev&id=FALSO" + u.length, indexStatusResult: { ...base, verdict: "PASS", coverageState: "Enviada e indexada", lastCrawlTime: new Date(Date.now() - DIA).toISOString() } } });
   }
   if (/^\/searchconsole\/webmasters\/v3\/sites\/[^/]+\/searchAnalytics\/query$/.test(caminho)) {
     const dias = diasDe(pedido.startDate, pedido.endDate);
