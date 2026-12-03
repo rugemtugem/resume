@@ -166,8 +166,8 @@ export default async function IndexacaoPage({ searchParams }: { searchParams: Pr
                                     </p>
                                     <div className="flex flex-wrap gap-2 xl:justify-end">
                                         {cfg.site && (
-                                            <a href={linkDaInspecao(cfg.site, p.url)} target="_blank" rel="noopener noreferrer" className={botaoSimples} aria-label={`Inspecionar ${p.nome} no Search Console`}>
-                                                Inspecionar
+                                            <a href={linkDaInspecao(cfg.site, p.inspecao)} target="_blank" rel="noopener noreferrer" className={botaoSimples} aria-label={`Inspecionar ${p.nome} no Search Console`}>
+                                                {p.inspecao?.link ? "Inspecionar" : "Abrir o Search Console"}
                                             </a>
                                         )}
                                     </div>

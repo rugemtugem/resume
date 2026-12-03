@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { lerInspecao, linkDaInspecao, situacaoDaPagina } from "../lib/seo/regras.ts";
+import { lerInspecao, linkDaInspecao, linkDosSitemaps, situacaoDaPagina } from "../lib/seo/regras.ts";
 
 const ok = { verdict: "PASS", coverageState: "Enviada e indexada", robotsTxtState: "ALLOWED", indexingState: "INDEXING_ALLOWED", pageFetchState: "SUCCESSFUL", lastCrawlTime: "2026-11-30T06:18:27Z", googleCanonical: "https://rugemtugem.dev/", userCanonical: "https://rugemtugem.dev" };
 const de = (r) => lerInspecao({ inspectionResult: { indexStatusResult: r } });
@@ -25,5 +25,11 @@ test("indexação: avisa quando o Google escolhe outro endereço ou não consegu
   assert.equal(outra.grupo, "indexada");
   assert.match(outra.avisos[0], /outro endereço/);
   assert.match(situacaoDaPagina(de({ ...ok, verdict: "FAIL", pageFetchState: "SOFT_404" })).avisos[0], /SOFT_404/);
-  assert.equal(linkDaInspecao("sc-domain:rugemtugem.dev", "https://rugemtugem.dev/blog"), "https://search.google.com/search-console/inspect?resource_id=sc-domain%3Arugemtugem.dev&id=https%3A%2F%2Frugemtugem.dev%2Fblog");
+  // O link da inspeção é o que a API devolve; sem ele, abre a propriedade. Endereço de fora do Search Console é ignorado.
+  const oficial = "https://search.google.com/search-console/inspect?resource_id=sc-domain:rugemtugem.dev&id=74_WoexHxWEEr3Y3vQQDMw&utm_medium=link&utm_source=api";
+  const comLink = lerInspecao({ inspectionResult: { inspectionResultLink: oficial, indexStatusResult: ok } });
+  assert.equal(linkDaInspecao("sc-domain:rugemtugem.dev", comLink), oficial);
+  assert.equal(linkDaInspecao("sc-domain:rugemtugem.dev", de(ok)), "https://search.google.com/search-console?resource_id=sc-domain:rugemtugem.dev");
+  assert.equal(lerInspecao({ inspectionResult: { inspectionResultLink: "https://golpe.example/x", indexStatusResult: ok } }).link, "");
+  assert.equal(linkDosSitemaps("sc-domain:rugemtugem.dev"), "https://search.google.com/search-console/sitemaps?resource_id=sc-domain:rugemtugem.dev");
 });

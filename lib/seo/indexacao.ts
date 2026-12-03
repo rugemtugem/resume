@@ -48,7 +48,7 @@ export async function atualizarIndexacao(forcar = false): Promise<{ lidas: numbe
     if (cfg.falta || !cfg.site) return { lidas: 0, erros: 0, falta: cfg.falta || "Falta a variável GSC_SITE." };
 
     const agora = Date.now();
-    const pendentes = indexacaoGuardada().filter((p) => forcar || !p.lidaEm || agora - Date.parse(p.lidaEm) > VALIDADE_MS || p.grupo === "erro");
+    const pendentes = indexacaoGuardada().filter((p) => forcar || !p.lidaEm || agora - Date.parse(p.lidaEm) > VALIDADE_MS || p.grupo === "erro" || (p.inspecao !== null && !p.inspecao.link));
     const guardar = db.prepare("INSERT INTO indexacao (url, lida_em, dados, erro) VALUES (?, ?, ?, ?) ON CONFLICT(url) DO UPDATE SET lida_em = excluded.lida_em, dados = excluded.dados, erro = excluded.erro");
     let lidas = 0;
     let erros = 0;
