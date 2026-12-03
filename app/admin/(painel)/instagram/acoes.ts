@@ -17,7 +17,7 @@ export async function acaoConectar(_anterior: Retorno, dados: FormData): Promise
     const token = String(dados.get("token") || "");
     try {
         const conta = await conectarConta(token);
-        revalidatePath("/admin/instagram");
+        revalidatePath("/admin/agenda");
         return { erro: null, ok: `Conta @${conta.username} conectada.` };
     } catch (e) {
         return { erro: semToken(e instanceof Error ? e.message : "Não foi possível conectar.", token), ok: null };
@@ -27,7 +27,7 @@ export async function acaoConectar(_anterior: Retorno, dados: FormData): Promise
 export async function acaoDesconectar(): Promise<void> {
     await exigirAdmin();
     desconectarConta();
-    revalidatePath("/admin/instagram");
+    revalidatePath("/admin/agenda");
 }
 
 export async function acaoAgendar(_anterior: Retorno, dados: FormData): Promise<Retorno> {
@@ -48,7 +48,7 @@ export async function acaoAgendar(_anterior: Retorno, dados: FormData): Promise<
 
     try {
         agendarPost({ tipo, titulo, midias: nomes, legenda: legenda.trim(), quandoUtc: quando as string });
-        revalidatePath("/admin/instagram");
+        revalidatePath("/admin/agenda");
         return { erro: null, ok: tipo === "carrossel" ? `Carrossel de ${nomes.length} imagens agendado.` : "Imagem agendada." };
     } catch (e) {
         return { erro: e instanceof Error ? e.message : "Não foi possível agendar.", ok: null };
@@ -58,11 +58,11 @@ export async function acaoAgendar(_anterior: Retorno, dados: FormData): Promise<
 export async function acaoCancelar(dados: FormData): Promise<void> {
     await exigirAdmin();
     cancelarPost(Number(dados.get("id")));
-    revalidatePath("/admin/instagram");
+    revalidatePath("/admin/agenda");
 }
 
 export async function acaoTentarDeNovo(dados: FormData): Promise<void> {
     await exigirAdmin();
     tentarDeNovo(Number(dados.get("id")));
-    revalidatePath("/admin/instagram");
+    revalidatePath("/admin/agenda");
 }

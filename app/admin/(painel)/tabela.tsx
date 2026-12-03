@@ -11,7 +11,8 @@ const alvo = "inline-flex items-center justify-center min-h-11 px-4 rounded-lg t
 export const botaoPrimario = `${alvo} text-white bg-gradient-to-r from-[var(--primary-color)] to-[var(--secondary-color)] hover:opacity-90`;
 export const botaoSimples = `${alvo} border-2 border-[var(--border-color)] bg-[var(--bg-primary)] hover:border-[var(--primary-color)]`;
 
-const GRADE = "lg:grid lg:grid-cols-[minmax(0,1fr)_13.5rem_10.5rem_16.5rem] lg:items-center lg:gap-x-6";
+// A tabela só vira colunas em tela larga: com o menu lateral, antes disso o título ficaria espremido.
+const GRADE = "xl:grid xl:grid-cols-[minmax(0,1fr)_12.5rem_10.5rem_17.5rem] xl:items-center xl:gap-x-5";
 
 /** Data e hora de Brasília, curta: 30/11/2026, 09:00. */
 export function dataCurta(iso: string): string {
@@ -63,18 +64,18 @@ export function Linha({
 }) {
     return (
         <li id={id} className="scroll-mt-24">
-            <div className={`${GRADE} px-5 py-4 space-y-3 lg:space-y-0`}>
+            <div className={`${GRADE} px-5 py-4 space-y-3 xl:space-y-0`}>
                 <div className="min-w-0">
                     <h3 className="font-bold leading-snug break-words">{titulo}</h3>
                     {detalhe && <p className="text-sm text-[var(--text-secondary)] mt-0.5 break-words">{detalhe}</p>}
                     {aviso && <p className="text-sm text-red-500 mt-1 break-words">{aviso}</p>}
                 </div>
                 <p className="text-sm tabular-nums">
-                    <span className="lg:hidden font-semibold text-[var(--text-secondary)]">Quando: </span>
+                    <span className="xl:hidden font-semibold text-[var(--text-secondary)]">Quando: </span>
                     {quando}
                 </p>
                 <div>{selo}</div>
-                <div className="flex flex-wrap gap-2 lg:justify-end">{acoes}</div>
+                <div className="flex flex-wrap gap-2 xl:justify-end">{acoes}</div>
             </div>
             {painel && (
                 <div id={`${id}-painel`} className="border-t border-[var(--border-color)] bg-[var(--bg-secondary)] px-5 py-6" role="region" aria-label={`Detalhes de ${titulo}`}>
@@ -91,5 +92,26 @@ export function BotaoDaSanfona({ href, aberta, rotulo, id, primario = false }: {
         <Link href={href} aria-expanded={aberta} aria-controls={`${id}-painel`} className={aberta || !primario ? botaoSimples : botaoPrimario}>
             {aberta ? "Fechar" : rotulo}
         </Link>
+    );
+}
+
+/** Abas de uma lista (Ativos, Histórico, Todos). São links: a aba escolhida fica no endereço. */
+export function Abas({ rotulo, atual, opcoes, href }: { rotulo: string; atual: string; opcoes: [string, string, number][]; href: (valor: string) => string }) {
+    return (
+        <ul className="flex flex-wrap gap-2" aria-label={`Abas de ${rotulo}`}>
+            {opcoes.map(([valor, nome, quantos]) => (
+                <li key={valor}>
+                    <Link
+                        href={href(valor)}
+                        scroll={false}
+                        aria-current={atual === valor ? "true" : undefined}
+                        className={`${alvo} ${atual === valor ? "border-2 border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-primary)]" : "border-2 border-[var(--border-color)] bg-[var(--bg-primary)] hover:border-[var(--primary-color)]"}`}
+                    >
+                        {nome}
+                        <span className="ml-2 text-xs font-normal opacity-80">{quantos}</span>
+                    </Link>
+                </li>
+            ))}
+        </ul>
     );
 }

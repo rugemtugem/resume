@@ -12,7 +12,7 @@ import { Selo, botaoPrimario, botaoSimples, dataCurta } from "../tabela";
 import { acaoAtualizarIndexacao } from "./acoes";
 
 const cartao = "rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-5 md:p-6";
-const GRADE = "lg:grid lg:grid-cols-[minmax(0,1fr)_13rem_11rem_12rem] lg:items-center lg:gap-x-6";
+const GRADE = "xl:grid xl:grid-cols-[minmax(0,1fr)_13rem_11rem_12rem] xl:items-center xl:gap-x-6";
 const COR: Record<Grupo, string> = {
     indexada: "bg-emerald-500/15 text-emerald-500",
     fora: "bg-red-500/15 text-red-500",
@@ -144,7 +144,7 @@ export default async function IndexacaoPage({ searchParams }: { searchParams: Pr
                         </div>
                         <ul aria-label="Páginas do sitemap" className="divide-y divide-[var(--border-color)]">
                             {resultado.itens.map((p) => (
-                                <li key={p.url} className={`${GRADE} px-5 py-4 space-y-3 lg:space-y-0`}>
+                                <li key={p.url} className={`${GRADE} px-5 py-4 space-y-3 xl:space-y-0`}>
                                     <div className="min-w-0">
                                         <h3 className="font-bold leading-snug break-words">{p.nome}</h3>
                                         <p className="text-sm text-[var(--text-secondary)] break-all">
@@ -161,10 +161,10 @@ export default async function IndexacaoPage({ searchParams }: { searchParams: Pr
                                         {p.inspecao?.cobertura && <p className="text-xs text-[var(--text-secondary)] mt-1">{p.inspecao.cobertura}</p>}
                                     </div>
                                     <p className="text-sm tabular-nums">
-                                        <span className="lg:hidden font-semibold text-[var(--text-secondary)]">Última leitura do Google: </span>
+                                        <span className="xl:hidden font-semibold text-[var(--text-secondary)]">Última leitura do Google: </span>
                                         {p.inspecao?.rastreadaEm ? dataCurta(p.inspecao.rastreadaEm) : "Nunca"}
                                     </p>
-                                    <div className="flex flex-wrap gap-2 lg:justify-end">
+                                    <div className="flex flex-wrap gap-2 xl:justify-end">
                                         {cfg.site && (
                                             <a href={linkDaInspecao(cfg.site, p.url)} target="_blank" rel="noopener noreferrer" className={botaoSimples} aria-label={`Inspecionar ${p.nome} no Search Console`}>
                                                 Inspecionar

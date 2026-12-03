@@ -20,7 +20,7 @@ export async function acaoConectarLinkedin(_anterior: Retorno, dados: FormData):
     const token = String(dados.get("token") || "");
     try {
         const conta = await conectarLinkedin(token);
-        revalidatePath("/admin/linkedin");
+        revalidatePath("/admin/agenda");
         return { erro: null, ok: `Perfil de ${conta.nome} conectado.` };
     } catch (e) {
         return { erro: semTokenDoLinkedin(e instanceof Error ? e.message : "Não foi possível conectar.", token), ok: null };
@@ -30,7 +30,7 @@ export async function acaoConectarLinkedin(_anterior: Retorno, dados: FormData):
 export async function acaoDesconectarLinkedin(): Promise<void> {
     await exigirAdmin();
     desconectarLinkedin();
-    revalidatePath("/admin/linkedin");
+    revalidatePath("/admin/agenda");
 }
 
 export async function acaoAgendarNoLinkedin(_anterior: Retorno, dados: FormData): Promise<Retorno> {
@@ -59,11 +59,11 @@ export async function acaoAgendarNoLinkedin(_anterior: Retorno, dados: FormData)
             }
             const documento = salvarDocumento(pdfDeImagens(paginas, titulo), `${titulo}-linkedin`.slice(0, 40));
             agendarNoLinkedin({ titulo, texto: texto.trim(), midias: [documento], quandoUtc: quando as string });
-            revalidatePath("/admin/linkedin");
+            revalidatePath("/admin/agenda");
             return { erro: null, ok: `Carrossel de ${nomes.length} páginas agendado.` };
         }
         agendarNoLinkedin({ titulo, texto: texto.trim(), midias: nomes, quandoUtc: quando as string });
-        revalidatePath("/admin/linkedin");
+        revalidatePath("/admin/agenda");
         return { erro: null, ok: nomes.length > 0 ? `Post com ${nomes.length} ${nomes.length === 1 ? "imagem" : "imagens"} agendado.` : "Post de texto agendado." };
     } catch (e) {
         return { erro: e instanceof Error ? e.message : "Não foi possível agendar.", ok: null };
@@ -73,11 +73,11 @@ export async function acaoAgendarNoLinkedin(_anterior: Retorno, dados: FormData)
 export async function acaoCancelarNoLinkedin(dados: FormData): Promise<void> {
     await exigirAdmin();
     cancelarNoLinkedin(Number(dados.get("id")));
-    revalidatePath("/admin/linkedin");
+    revalidatePath("/admin/agenda");
 }
 
 export async function acaoTentarDeNovoNoLinkedin(dados: FormData): Promise<void> {
     await exigirAdmin();
     tentarDeNovoNoLinkedin(Number(dados.get("id")));
-    revalidatePath("/admin/linkedin");
+    revalidatePath("/admin/agenda");
 }

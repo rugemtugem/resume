@@ -52,12 +52,12 @@ export async function POST(request: Request) {
         const instagram = await publicarVencidosDoInstagram();
         if (instagram.publicados > 0) partes.push(`Instagram: publicou ${instagram.publicados}.`);
         if (instagram.erros > 0) partes.push(`Instagram: ${instagram.erros} com erro.`);
-        if (instagram.publicados + instagram.erros > 0) revalidatePath("/admin/instagram");
+        if (instagram.publicados + instagram.erros > 0) revalidatePath("/admin/agenda");
 
         const linkedin = await publicarVencidosDoLinkedin();
         if (linkedin.publicados > 0) partes.push(`LinkedIn: publicou ${linkedin.publicados}.`);
         if (linkedin.erros > 0) partes.push(`LinkedIn: ${linkedin.erros} com erro.`);
-        if (linkedin.publicados + linkedin.erros > 0) revalidatePath("/admin/linkedin");
+        if (linkedin.publicados + linkedin.erros > 0) revalidatePath("/admin/agenda");
 
         if (primeiraVezHoje("manutencao")) {
             const manutencao = await manutencaoDiaria();

@@ -50,6 +50,14 @@ export function publicarVencidos(agora = new Date()): string[] {
 
 /** Registra que o agendador passou, com um resumo do que fez. */
 export function registrarBatimento(linha: string): void {
+    // Guarda também as últimas verificações, para a tela mostrar o que o agendador fez. Só as 60 mais novas ficam.
+    try {
+        const db = banco();
+        db?.prepare("INSERT INTO batimento_log (em, linha) VALUES (?, ?)").run(new Date().toISOString(), linha.slice(0, 300));
+        db?.prepare("DELETE FROM batimento_log WHERE em NOT IN (SELECT em FROM batimento_log ORDER BY em DESC LIMIT 60)").run();
+    } catch {
+        // O registro é só para leitura no painel: se falhar, o agendador segue.
+    }
     banco()
         ?.prepare("INSERT INTO batimento (id, em, linha) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET em = excluded.em, linha = excluded.linha")
         .run(new Date().toISOString(), linha);
@@ -72,4 +80,9 @@ export function pegarTrava(nome: string): boolean {
 
 export function soltarTrava(nome: string): void {
     banco()?.prepare("DELETE FROM trava WHERE nome = ?").run(nome);
+}
+
+/** As últimas verificações do agendador, da mais nova para a mais antiga. */
+export function registroDoAgendador(quantas = 12): { em: string; linha: string }[] {
+    return (banco()?.prepare("SELECT em, linha FROM batimento_log ORDER BY em DESC LIMIT ?").all(quantas) as { em: string; linha: string }[] | undefined) ?? [];
 }
