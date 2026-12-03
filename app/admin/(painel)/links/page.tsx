@@ -10,7 +10,7 @@ import { acaoApagarLink } from "./acoes";
 import { FormularioDoLink } from "./formulario";
 
 const cartao = "rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-5 md:p-6";
-const GRADE = "lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_8rem_16rem] lg:items-center lg:gap-x-6";
+const GRADE = "xl:grid xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_8rem_16rem] xl:items-center xl:gap-x-6";
 
 /** Links curtos: rugemtugem.dev/r/<código>. Cada um conta os cliques e marca a origem para as métricas. */
 export default async function LinksPage({ searchParams }: { searchParams: Promise<Parametros> }) {
@@ -66,7 +66,7 @@ export default async function LinksPage({ searchParams }: { searchParams: Promis
                                         const aberta = abrir === l.codigo;
                                         return (
                                             <li key={l.codigo} id={id} className="scroll-mt-24">
-                                                <div className={`${GRADE} px-5 py-4 space-y-3 lg:space-y-0`}>
+                                                <div className={`${GRADE} px-5 py-4 space-y-3 xl:space-y-0`}>
                                                     <div className="min-w-0">
                                                         <h3 className="font-bold leading-snug break-words">{l.titulo}</h3>
                                                         <p className="text-sm text-[var(--primary-color)] font-semibold break-all select-all">
@@ -74,15 +74,15 @@ export default async function LinksPage({ searchParams }: { searchParams: Promis
                                                         </p>
                                                     </div>
                                                     <p className="text-sm text-[var(--text-secondary)] break-all">
-                                                        <span className="lg:hidden font-semibold">Leva para: </span>
+                                                        <span className="xl:hidden font-semibold">Leva para: </span>
                                                         {enderecoFinal(l)}
                                                     </p>
                                                     <p className="text-sm tabular-nums">
-                                                        <span className="lg:hidden font-semibold text-[var(--text-secondary)]">Cliques: </span>
+                                                        <span className="xl:hidden font-semibold text-[var(--text-secondary)]">Cliques: </span>
                                                         <strong>{l.cliques}</strong>
                                                         <span className="block text-xs text-[var(--text-secondary)]">{l.cliques30} em 30 dias</span>
                                                     </p>
-                                                    <div className="flex flex-wrap gap-2 lg:justify-end">
+                                                    <div className="flex flex-wrap gap-2 xl:justify-end">
                                                         <CopiarLink texto={`${site}/r/${l.codigo}`} />
                                                         <BotaoDaSanfona id={id} href={enderecoDaSanfona("/admin/links", parametros, aberta ? "" : l.codigo, id)} aberta={aberta} rotulo="Editar" />
                                                     </div>

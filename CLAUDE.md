@@ -35,7 +35,7 @@ porta 4010), então os números do painel local são de mentira de propósito. `
 | Pasta | O que tem |
 |---|---|
 | `app/` | Páginas públicas (home, `/blog`, `/casos`, `/servicos`, `/projetos`), `/r/<código>` (links curtos), `/s/<slug>` (link do story), `/a-marca` (guia de marca, noindex) |
-| `app/admin/(painel)/` | Painel: Início, Agenda do blog, Instagram, LinkedIn, Links, Métricas, Indexação. Cada página chama `exigirAdmin()` |
+| `app/admin/(painel)/` | Painel com menu lateral: Início, Agenda (contas, stories, postagens e as filas do Instagram e do LinkedIn em uma tela só), Métricas, Links, Indexação. Cada página chama `exigirAdmin()` |
 | `app/api/cron/tique/` | Agendador, chamado a cada 5 minutos: publica blog, Instagram e LinkedIn e roda a rotina diária |
 | `content/blog/`, `content/social/` | Post e roteiro com o mesmo nome de arquivo. Formato nos `LEIA-ME.md` de cada pasta |
 | `lib/` | Regras por assunto (`instagram`, `linkedin`, `reels`, `social`, `metricas`, `seo`, `links`, `admin`). O que é regra pura fica em `regras.ts` e tem teste |

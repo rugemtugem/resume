@@ -94,7 +94,7 @@ export async function acaoAgendarReels(_anterior: Retorno, dados: FormData): Pro
     try {
         const trocados = cancelarReelsDoSlug(slug);
         agendarPost({ tipo: "reels", titulo: `${arquivo.roteiro.tema} (Reels)`, slug, midias: [video, capa], legenda: arquivo.roteiro.legenda, quandoUtc: quando });
-        for (const caminho of ["/admin/instagram", `/admin/social/${slug}`]) revalidatePath(caminho);
+        for (const caminho of ["/admin/agenda", `/admin/social/${slug}`]) revalidatePath(caminho);
         return { erro: null, ok: `Reels agendado.${trocados > 0 ? " O Reels que estava na fila foi trocado por este." : ""}` };
     } catch (e) {
         return { erro: e instanceof Error ? e.message : "Não foi possível agendar.", ok: null };

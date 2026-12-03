@@ -76,8 +76,8 @@ export async function PainelDoRoteiro({ slug, embutido = false }: { slug: string
         <div className={embutido ? "space-y-6" : "space-y-8"}>
             {!embutido && (
             <div>
-                <Link href="/admin/instagram" className="text-sm font-semibold text-[var(--primary-color)]">
-                    Voltar para o Instagram
+                <Link href="/admin/agenda#postagens" className="text-sm font-semibold text-[var(--primary-color)]">
+                    Voltar para a Agenda
                 </Link>
                 <h1 className="text-3xl font-bold mt-3 mb-2">{roteiro.tema || slug}</h1>
                 <p className="text-[var(--text-secondary)]">

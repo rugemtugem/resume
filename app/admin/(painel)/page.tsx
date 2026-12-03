@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { CalendarCheck, ChartNoAxesColumn, GalleryHorizontal, Globe, Link2, Palette, SearchCheck, Users } from "lucide-react";
+import { CalendarCheck, ChartNoAxesColumn, Globe, Link2, Palette, SearchCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { agendaDoBlog, horaAtual, ultimoBatimento } from "@/lib/agenda";
 import { exigirAdmin } from "@/lib/admin/sessao";
 import { todosOsPosts } from "@/lib/blog";
-import { contaConectada, filaDoInstagram } from "@/lib/instagram/fila";
-import { contaDoLinkedin, filaDoLinkedin } from "@/lib/linkedin/fila";
+import { filaDoInstagram } from "@/lib/instagram/fila";
+import { filaDoLinkedin } from "@/lib/linkedin/fila";
 import { todosOsLinks } from "@/lib/links";
 import { resumoDaIndexacao } from "@/lib/seo/indexacao";
 import { roteirosSociais } from "@/lib/social";
@@ -52,30 +52,19 @@ export default async function InicioDoPainel() {
     const minutos = batimento ? Math.round((agora - Date.parse(batimento.em)) / 60e3) : null;
     const agendadorParado = minutos === null || minutos > 15;
 
+    const pendencias = [
+        postsParaAprovar > 0 ? plural(postsParaAprovar, "post para aprovar", "posts para aprovar") : "",
+        roteirosParaAprovar > 0 ? plural(roteirosParaAprovar, "roteiro para aprovar", "roteiros para aprovar") : "",
+    ].filter(Boolean);
+    const comErro = igComErro + liComErro;
     const cartoes: Cartao[] = [
         {
             href: "/admin/agenda",
-            nome: "Agenda do blog",
-            texto: "Aprove cada post com data e hora. Ele entra no site sozinho.",
+            nome: "Agenda",
+            texto: "Postagens, stories dos próximos dias e as filas do Instagram e do LinkedIn.",
             icone: CalendarCheck,
-            pendente: postsParaAprovar > 0 ? `${plural(postsParaAprovar, "post", "posts")} para aprovar` : undefined,
-            resumo: `${plural(postsAgendados, "agendado", "agendados")}, ${plural(postsNoAr, "no ar", "no ar")}.`,
-        },
-        {
-            href: "/admin/instagram",
-            nome: "Instagram",
-            texto: "Carrosséis, Reels e stories dos roteiros, e a fila de publicação.",
-            icone: GalleryHorizontal,
-            pendente: igComErro > 0 ? `${plural(igComErro, "publicação com erro", "publicações com erro")}` : roteirosParaAprovar > 0 ? `${plural(roteirosParaAprovar, "roteiro", "roteiros")} para aprovar` : undefined,
-            resumo: contaConectada() ? `${plural(igAgendados, "publicação agendada", "publicações agendadas")}.` : "Nenhuma conta conectada.",
-        },
-        {
-            href: "/admin/linkedin",
-            nome: "LinkedIn",
-            texto: "A conta, os posts avulsos e a fila do seu perfil.",
-            icone: Users,
-            pendente: liComErro > 0 ? `${plural(liComErro, "post com erro", "posts com erro")}` : undefined,
-            resumo: contaDoLinkedin() ? `${plural(liAgendados, "post agendado", "posts agendados")}.` : "Nenhuma conta conectada.",
+            pendente: comErro > 0 ? plural(comErro, "publicação com erro", "publicações com erro") : pendencias.length > 0 ? pendencias.join(", ") : undefined,
+            resumo: `${plural(postsNoAr, "post no ar", "posts no ar")}, ${plural(igAgendados + liAgendados + postsAgendados, "publicação agendada", "publicações agendadas")}.`,
         },
         {
             href: "/admin/links",
@@ -117,7 +106,7 @@ export default async function InicioDoPainel() {
                 </p>
             </div>
 
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-4 sm:grid-cols-2">
                 {cartoes.map(({ href, nome, texto, icone: Icone, pendente, resumo }) => (
                     <li key={href}>
                         <Link
