@@ -6,6 +6,7 @@ import { BarraDeLeitura } from "@/components/blog/barra-de-leitura";
 import { Compartilhar } from "@/components/blog/compartilhar";
 import { Etiqueta } from "@/components/blog/lista-de-posts";
 import { CATEGORIAS, capaDoPost, dataPorExtenso, postPorSlug, postsPublicados } from "@/lib/blog";
+import { soLinksNoAr } from "@/lib/blog-links";
 import { leituras } from "@/lib/blog-views";
 
 export const revalidate = 300;
@@ -38,6 +39,8 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const migalhas = [{ nome: "Início", href: "/" }, { nome: "Blog", href: "/blog" }, { nome: post.titulo }];
   // "Leia também": primeiro os da mesma linha, depois os mais lidos.
   const contagem = leituras();
+  // Link para post que ainda não saiu vira texto simples, para ninguém cair em 404.
+  const noAr = new Set(postsPublicados().map((p) => p.slug));
   const outros = postsPublicados()
     .filter((p) => p.slug !== post.slug)
     .sort((a, b) => Number(b.categoria === post.categoria) - Number(a.categoria === post.categoria) || (contagem[b.slug] || 0) - (contagem[a.slug] || 0))
@@ -101,9 +104,9 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
                 Rascunho: este post aparece só em localhost.
               </p>
             )}
-            {post.resumo && <p className="post-resumo" dangerouslySetInnerHTML={{ __html: post.resumoHtml }} />}
+            {post.resumo && <p className="post-resumo" dangerouslySetInnerHTML={{ __html: soLinksNoAr(post.resumoHtml, noAr) }} />}
 
-            <div className="post-conteudo mt-10" dangerouslySetInnerHTML={{ __html: post.html }} />
+            <div className="post-conteudo mt-10" dangerouslySetInnerHTML={{ __html: soLinksNoAr(post.html, noAr) }} />
 
             <div className="mt-12 pt-8 border-t border-[var(--border-color)]/60">
               <Compartilhar titulo={post.titulo} url={url} />
