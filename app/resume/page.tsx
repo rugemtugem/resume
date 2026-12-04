@@ -13,12 +13,12 @@ import { Footer } from "@/components/layout/footer";
 
 export const metadata = {
   title: "Currículo | Fábio Rugemtugem",
-  description: "Currículo de Fábio Rugemtugem: 25+ anos de experiência em desenvolvimento web, UX/UI e produtos digitais.",
+  description: "Currículo de Fábio Rugemtugem: desenvolvimento full-stack, automação, integração de sistemas e IA aplicada, desde 2000.",
   alternates: { canonical: "/resume" },
   robots: { index: false, follow: true },
   openGraph: {
     title: "Currículo | Fábio Rugemtugem",
-    description: "25+ anos de experiência em desenvolvimento web, UX/UI e produtos digitais.",
+    description: "Desenvolvimento full-stack, automação, integração de sistemas e IA aplicada, desde 2000.",
     url: "https://rugemtugem.dev/resume",
     siteName: "Rugemtugem",
     images: [{ url: "/images/perfil.png", alt: "Fábio Rugemtugem" }],

@@ -1,8 +1,8 @@
 export const personalInfo = {
     name: "Fábio Rugemtugem",
     nickname: "Rugemtugem",
-    title: "Especialista em Tecnologia & IA, Desenvolvedor Front-end",
-    subtitle: "Especialista em Tecnologia & IA Aplicada",
+    title: "Desenvolvedor Full-stack | Automação, Integrações e IA Aplicada",
+    subtitle: "Automação, integração de sistemas e IA aplicada",
     location: "São Paulo, SP",
     phone: "+55 11 9 8651-4401",
     email: "contato@rugemtugem.dev",
@@ -12,21 +12,21 @@ export const personalInfo = {
 };
 
 export const about = {
-    summary: `Nos últimos 25 anos, ajudei empresas a transformar desafios de negócio em produtos digitais que geram resultado. Combino front-end de alta performance, design centrado no usuário e IA aplicada para criar soluções que não apenas funcionam, elas convertem.`,
+    summary: `Desde 2000 construo sites, sistemas e integrações para empresas. Hoje meu trabalho junta desenvolvimento full-stack, automação de processos e IA aplicada, do desenho da tela ao servidor em produção.`,
     description: `Minha abordagem é simples: entender o seu problema antes de escrever uma linha de código. Trabalho de ponta a ponta, do Figma ao deploy, e integro inteligência artificial onde ela realmente faz diferença.`,
 };
 
 export const experiences = [
     {
         company: "Sales Prime",
-        role: "Especialista em Tecnologia & IA | Desenvolvedor Front-end & UX | Criação de Produtos Digitais Escaláveis",
+        role: "Especialista em Tecnologia e IA | Desenvolvimento Front-end e UX",
         period: "Ago/2024 a Atual",
         location: "São Paulo, SP",
         responsibilities: [
             "Liderança técnica no desenvolvimento de produtos digitais web",
             "Atuação estratégica entre design, tecnologia e negócio",
             "Colaboração com squads ágeis (sprints, dailies, plannings, reviews)",
-            "Implementação de interfaces escaláveis, responsivas e performáticas",
+            "Implementação de interfaces responsivas e de bom desempenho",
             "Gestão de equipe multidisciplinar e alinhamento técnico",
         ],
     },
@@ -63,12 +63,12 @@ export const experiences = [
         responsibilities: [
             "Criação de plataforma digital integrada de e-commerce",
             "Execução completa do processo de UX/UI",
-            "Implementação em WordPress com foco em escalabilidade",
+            "Implementação em WordPress e WooCommerce",
             "Simplificação de fluxos complexos para o usuário final",
         ],
     },
     {
-        company: "Rugemtugem Comunicação",
+        company: "Rugemtugem",
         role: "Desenvolvedor Web & UX Designer",
         period: "Nov/2000 a Atual",
         location: "São Paulo, SP",
@@ -82,44 +82,10 @@ export const experiences = [
 ];
 
 export const skills = {
-    technology: [
-        "HTML5",
-        "CSS3",
-        "JavaScript",
-        "TypeScript",
-        "React",
-        "Next.js",
-        "Bootstrap",
-        "Tailwind CSS",
-        "Git",
-    ],
-    ux: [
-        "Material Design",
-        "Design Systems",
-        "Prototipação",
-        "Figma",
-        "Adobe XD",
-        "Design Thinking",
-        "Testes de Usabilidade",
-        "Design Centrado no Usuário",
-    ],
-    ai: [
-        "Automação de Processos",
-        "Integração de IA",
-        "Análise de Dados",
-        "Otimização com IA",
-        "Prompt Engineering",
-    ],
-    tools: [
-        "VS Code",
-        "WordPress",
-        "MySQL",
-        "PHP",
-        "Node.js",
-        "Vercel",
-        "Netlify",
-        "Docker",
-    ],
+    technology: ["HTML5", "CSS3", "JavaScript", "TypeScript", "React", "Next.js", "Node.js", "PHP", "Tailwind CSS", "Bootstrap", "SQLite", "MySQL", "PostgreSQL", "APIs REST", "Testes automatizados"],
+    ux: ["Figma", "Design Systems", "Prototipação", "Testes de Usabilidade", "Design Centrado no Usuário", "Acessibilidade (WCAG)", "Material Design", "Adobe XD"],
+    ai: ["Automação de Processos", "n8n", "Integração de CRM (HubSpot)", "Integração de ERP (Bling)", "Webhooks e OAuth2", "APIs do Instagram e do LinkedIn", "Google Analytics 4 e Search Console", "IA generativa aplicada (Gemini, Claude)", "Engenharia de Prompt", "Agentes de IA para desenvolvimento"],
+    tools: ["Git e GitHub", "Docker", "Dokploy", "Servidor Linux (VPS)", "Deploy contínuo", "DNS e e-mail", "WordPress", "Supabase", "SEO técnico", "Vercel", "Netlify", "VS Code"],
 };
 
 export const education = [
@@ -153,9 +119,9 @@ export const projects = [
     {
         name: "Sales Prime - Dashboard",
         tools: ["React", "TypeScript", "Tailwind CSS"],
-        myRole: "Especialista em Tecnologia & IA, Desenvolvedor Front-end",
+        myRole: "Especialista em Tecnologia e IA",
         description:
-            "Liderança técnica no desenvolvimento de produtos digitais web com atuação estratégica entre design, tecnologia e negócio. Colaboração com squads ágeis (sprints, dailies, plannings, reviews) e implementação de interfaces escaláveis, responsivas e performáticas.",
+            "Liderança técnica no desenvolvimento de produtos digitais web com atuação estratégica entre design, tecnologia e negócio. Colaboração com squads ágeis (sprints, dailies, plannings, reviews) e implementação de interfaces responsivas e de bom desempenho.",
     },
     {
         name: "Tecsa Group - Portal Corporativo",
@@ -176,7 +142,7 @@ export const projects = [
         tools: ["WordPress", "WooCommerce", "JavaScript"],
         myRole: "Full Stack Developer",
         description:
-            "Criação de plataforma digital integrada de e-commerce com execução completa do processo de UX/UI. Implementação em WordPress com foco em escalabilidade e simplificação de fluxos complexos para o usuário final.",
+            "Criação de plataforma digital integrada de e-commerce com execução completa do processo de UX/UI. Implementação em WordPress e simplificação de fluxos complexos para o usuário final.",
     },
     {
         name: "Campanha 21 Dias - WordPress Plugin",
