@@ -93,7 +93,7 @@ const jsonLd = {
       alternateName: "Fábio Soares",
       url: siteUrl,
       image: `${siteUrl}/images/perfil.png`,
-      jobTitle: "Especialista em Tecnologia & IA, Desenvolvedor Front-end",
+      jobTitle: "Desenvolvedor Full-stack, especialista em automação, integrações e IA aplicada",
       knowsAbout: [
         "Integração de sistemas",
         "Automação de processos",

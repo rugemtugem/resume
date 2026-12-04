@@ -8,7 +8,7 @@ import { IDECodeBlock } from "@/components/ide-code-block";
 import { BubbleBackground } from "@/components/bubble-background";
 import { PrimaryButton, SecondaryButton, IconButton } from "@/components/ui/buttons";
 import { personalInfo } from "@/data/resume-data";
-import { Mail, Github, Linkedin, Briefcase } from "lucide-react";
+import { Mail, Github, Linkedin, Briefcase, Download } from "lucide-react";
 import { useLanguage } from "@/contexts/language-provider";
 import { translations } from "@/data/translations";
 
@@ -32,10 +32,10 @@ export function HeroResume() {
   nickname: '${personalInfo.nickname}',
   role: '${personalInfo.title}',
   skills: [
-    'React', 
     'Next.js', 
     'TypeScript', 
-    'UX/UI Design', 
+    'Node.js', 
+    'Automação', 
     'IA Aplicada'
   ],
   hardWorker: true,
@@ -162,6 +162,19 @@ console.log(coder.hireable()); // true`, []);
                             >
                                 {t.hero_resume.cta2}
                             </SecondaryButton>
+                        </motion.div>
+
+                        {/* Currículo em PDF: o arquivo é gerado por scripts/gerar-curriculo.mjs a partir destes mesmos dados. */}
+                        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
+                            <a
+                                href="/curriculo/Fabio-Rugemtugem-Curriculo.pdf"
+                                download
+                                data-cta="curriculo_pdf"
+                                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-11 px-4 rounded-lg border-2 border-[var(--border-color)] font-semibold text-[var(--text-primary)] hover:border-[var(--primary-color)] hover:text-[var(--primary-color)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary-color)]"
+                            >
+                                <Download aria-hidden="true" focusable="false" className="w-5 h-5" />
+                                {t.hero_resume.baixar}
+                            </a>
                         </motion.div>
                     </motion.div>
 
