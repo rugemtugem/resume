@@ -58,6 +58,7 @@ ul.pontos li { margin-bottom: 1pt; }
 .projetos { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt 16pt; }
 .projetos .item { margin: 0; }
 .projetos b { display: block; font-weight: 600; color: #1a202c; }
+.funcao { display: block; font-style: normal; font-weight: 600; font-size: 8.4pt; color: #992A2B; }
 .formacao { display: grid; grid-template-columns: 1fr 1fr; gap: 3pt 16pt; }
 footer { margin-top: 7pt; padding-top: 5pt; border-top: 0.6pt solid #e2e8f0; font-size: 8pt; color: #4a5568; }
 </style>
@@ -97,7 +98,7 @@ ${t.experience.items
 
 <h2>Projetos selecionados</h2>
 <div class="projetos">
-${projetos.map((p) => `  <div class="item"><b>${esc(p.name)}</b>${esc(p.description)}<div class="tec">${esc(p.tools.join(", "))}</div></div>`).join("\n")}
+${projetos.map((p) => `  <div class="item"><b>${esc(p.name)}</b><i class="funcao">${esc(p.myRole)}</i>${esc(p.description)}<div class="tec">${esc(p.tools.join(", "))}</div></div>`).join("\n")}
 </div>
 
 <h2>Formação</h2>
