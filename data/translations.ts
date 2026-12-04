@@ -494,7 +494,8 @@ export const translations = {
                     description: [
                         "Sistemas e sites sob medida para empresas, do desenho da tela ao servidor em produção",
                         "Integrações entre WhatsApp, sistema de gestão, CRM e meios de pagamento, com n8n, webhooks e OAuth2",
-                        "Soluções em IA aplicadas à operação, como o diagnóstico com IA feito para o Prosperus Club",
+                        "Soluções em IA aplicadas à operação, com análise e plano de ação gerados por IA",
+                        "Projetos como freelancer: Prosperus Club (diagnóstico com IA para mentores), S&S Comércio (pedido do WhatsApp direto no Bling) e Campanha 21 Dias (inscrições e certificados automáticos)",
                         "Produtos próprios: Calcula Trabalhador, Calcula Imóveis e Parô",
                         "Painel próprio de publicação: agenda o blog e publica no Instagram e no LinkedIn pelas APIs oficiais, com métricas do Google Analytics 4 e do Search Console",
                         "Infraestrutura: servidor Linux com Docker e Dokploy, deploy contínuo pelo GitHub, DNS e e-mail",
@@ -594,7 +595,7 @@ export const translations = {
                     name: "Prosperus Club: diagnóstico com IA para mentores",
                     tools: ["React 19","TypeScript","Tailwind CSS","Express.js","SQLite","Google Gemini","HubSpot"],
                     description: "Sistema de diagnóstico em 4 módulos, feito para mentores e para quem dá mentoria. A análise e o plano de ação são gerados por IA, o acesso usa o cadastro do HubSpot e há um painel administrativo.",
-                    myRole: "Desenvolvimento full-stack e integração de IA",
+                    myRole: "Freelancer: desenvolvimento full-stack e integração de IA",
                 },
                 {
                     name: "Sales Prime: site ligado ao CRM e ao pagamento",
@@ -606,13 +607,13 @@ export const translations = {
                     name: "S&S Comércio: pedido do WhatsApp direto no Bling",
                     tools: ["n8n","Docker","OAuth2","API REST","Webhooks"],
                     description: "Os pedidos fechados no WhatsApp eram digitados de novo no sistema de vendas. A integração entre a Suri e o Bling passou a lançar o pedido sozinha, com sincronização de produtos e pedidos em fluxos do n8n.",
-                    myRole: "Arquitetura da integração e infraestrutura",
+                    myRole: "Freelancer: arquitetura da integração e infraestrutura",
                 },
                 {
                     name: "Campanha 21 Dias: inscrições e certificados automáticos",
                     tools: ["WordPress","PHP","Dompdf","JavaScript","MySQL"],
                     description: "Plugin WordPress para a Campanha 21 Dias de Ativismo Contra o Racismo: inscrição com validação, aprovação no painel, exportação em planilha e certificado em PDF gerado para cada participante.",
-                    myRole: "Desenvolvimento full-stack",
+                    myRole: "Freelancer: desenvolvimento full-stack",
                 },
                 {
                     name: "Calcula Trabalhador: rede de calculadoras trabalhistas",
