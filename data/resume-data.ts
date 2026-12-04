@@ -20,7 +20,7 @@ export const experiences = [
     {
         company: "Sales Prime",
         role: "Especialista em Tecnologia e IA | Desenvolvimento Front-end e UX",
-        period: "Ago/2024 a Atual",
+        period: "Ago/2024 a Dez/2026",
         location: "São Paulo, SP",
         responsibilities: [
             "Liderança técnica no desenvolvimento de produtos digitais web",

@@ -392,8 +392,8 @@ export const translations = {
                     id: "exp-1",
                     company: "Sales Prime",
                     role: "Especialista em Tecnologia e IA | Desenvolvimento Front-end e UX",
-                    period: "Ago/2024 a Atual",
-                    duration: "2 anos e 4 meses",
+                    period: "Ago/2024 a Dez/2026",
+                    duration: "2 anos e 5 meses",
                     location: "São Paulo, SP",
                     description: [
                         "Liderança técnica no desenvolvimento de produtos digitais web",
@@ -415,7 +415,7 @@ export const translations = {
                         "Liderou redesign completo do dashboard principal",
                         "Implementou design system unificado para todos os produtos",
                     ],
-                    type: "current" as const,
+                    type: "past" as const,
                 },
                 {
                     id: "exp-2",
