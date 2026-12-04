@@ -115,7 +115,7 @@ console.log(coder.hireable()); // true`, []);
 
                         {/* Social Icons - Theme Aware */}
                         <motion.div
-                            className="flex items-center gap-2"
+                            className="flex flex-wrap items-center gap-2"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             transition={{ delay: 0.4 }}
@@ -134,6 +134,16 @@ console.log(coder.hireable()); // true`, []);
                                     />
                                 );
                             })}
+                            {/* Currículo em PDF: o arquivo é gerado por scripts/gerar-curriculo.mjs a partir destes mesmos dados. */}
+                            <a
+                                href="/curriculo/Fabio-Rugemtugem-Curriculo.pdf"
+                                download
+                                data-cta="curriculo_pdf"
+                                className="inline-flex items-center gap-2 min-h-11 px-4 rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--secondary-color)] hover:text-[var(--secondary-color)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary-color)]"
+                            >
+                                <Download aria-hidden="true" focusable="false" className="w-5 h-5" />
+                                {t.hero_resume.baixar}
+                            </a>
                         </motion.div>
 
                         {/* CTAs - Theme Aware */}
@@ -162,19 +172,6 @@ console.log(coder.hireable()); // true`, []);
                             >
                                 {t.hero_resume.cta2}
                             </SecondaryButton>
-                        </motion.div>
-
-                        {/* Currículo em PDF: o arquivo é gerado por scripts/gerar-curriculo.mjs a partir destes mesmos dados. */}
-                        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
-                            <a
-                                href="/curriculo/Fabio-Rugemtugem-Curriculo.pdf"
-                                download
-                                data-cta="curriculo_pdf"
-                                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-11 px-4 rounded-lg border-2 border-[var(--border-color)] font-semibold text-[var(--text-primary)] hover:border-[var(--primary-color)] hover:text-[var(--primary-color)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary-color)]"
-                            >
-                                <Download aria-hidden="true" focusable="false" className="w-5 h-5" />
-                                {t.hero_resume.baixar}
-                            </a>
                         </motion.div>
                     </motion.div>
 
