@@ -19,7 +19,7 @@ export const ATS = {
     /** Pontos por empresa. A chave é o campo company da experiência no site. */
     experiencias: {
         "Sales Prime": {
-            cargo: "Promoções: Web Designer Sênior; Especialista em Tecnologia e IA",
+            cargo: "Web Designer Sênior; promovido a Especialista em Tecnologia e IA em jan/2026",
             pontos: [
                 "Liderança de um time de 4 pessoas no redesign do dashboard principal e no design system unificado dos produtos.",
                 "Formulários e integrações que levaram cerca de 49 mil contatos ao HubSpot entre ago/2024 e dez/2026, 94% de tudo o que entrou no CRM, sem digitação manual.",
