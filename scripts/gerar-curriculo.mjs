@@ -1,5 +1,7 @@
 // Gera o currículo em PDF a partir dos mesmos dados da página /resume.
-// Uso: node scripts/gerar-curriculo.mjs   (precisa do Google Chrome instalado; grava em public/curriculo/)
+// Uso: node scripts/gerar-curriculo.mjs          versão do site, grava em public/curriculo/
+//      node scripts/gerar-curriculo.mjs --ats    versão para candidaturas (ATS), grava em ../curriculo/
+//                                                ou no caminho passado depois de --ats. Precisa do Google Chrome.
 // Mudou o texto em data/translations.ts ou data/resume-data.ts? Rode de novo e suba o PDF junto.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -8,6 +10,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { about, personalInfo, skills } from "../data/resume-data.ts";
 import { translations } from "../data/translations.ts";
+import { ATS } from "../data/curriculo-ats.ts";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const t = translations.pt;
@@ -116,12 +119,98 @@ if (!existsSync(CHROME)) {
     console.error("Não achei o Google Chrome. Informe o caminho na variável CHROME.");
     process.exit(1);
 }
-const pasta = mkdtempSync(join(tmpdir(), "curriculo-"));
-const arquivoHtml = join(pasta, "curriculo.html");
-writeFileSync(arquivoHtml, html);
-const destino = join(RAIZ, "public", "curriculo");
-mkdirSync(destino, { recursive: true });
-const pdf = join(destino, "Fabio-Rugemtugem-Curriculo.pdf");
-execFileSync(CHROME, ["--headless=new", "--disable-gpu", "--no-pdf-header-footer", `--user-data-dir=${join(pasta, "perfil")}`, "--virtual-time-budget=4000", `--print-to-pdf=${pdf}`, pathToFileURL(arquivoHtml).href], { stdio: "ignore" });
-console.log(`Currículo gerado: ${pdf}`);
-console.log(`HTML usado: ${arquivoHtml}`);
+
+// Versão ATS: uma coluna, títulos em texto, nada que o leitor de currículo tenha de adivinhar.
+// Nome, contatos, empresas, períodos, formação e projetos saem dos mesmos dados da página /resume.
+function htmlAts() {
+    const exps = ATS.ordem.map((nome) => {
+        const e = t.experience.items.find((x) => x.company === nome);
+        if (!e) throw new Error(`Experiência sem dados no site: ${nome}`);
+        const a = ATS.experiencias[nome];
+        if (!a) throw new Error(`Experiência sem pontos no ATS: ${nome}`);
+        return `<div class="item">
+  <div class="linha"><b>${esc(e.company)}</b><span>${esc(e.period)}</span></div>
+  <p class="papel">${esc(a.cargo ?? e.role)} · ${esc(a.local ?? e.location)}</p>
+  ${a.texto ? `<p>${esc(a.texto)}</p>` : ""}
+  <ul class="pontos">${a.pontos.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
+  <p class="tec">Tecnologias: ${esc(e.technologies.join(", "))}.</p>
+</div>`;
+    });
+    const projs = ATS.projetos.map((comeco) => {
+        const p = t.projects.items.find((x) => x.name.startsWith(comeco));
+        if (!p) throw new Error(`Projeto sem dados no site: ${comeco}`);
+        return `<div class="item"><b>${esc(p.name)}</b><p class="papel">${esc(p.myRole)}</p><p>${esc(p.description)} Ferramentas: ${esc(p.tools.join(", "))}.</p></div>`;
+    });
+    const cursos = t.education.items.map((f) => `<li>${esc(f.degree)}, ${esc(f.institution)}, ${esc(ATS.tipoDoCurso[f.degree] ?? "curso")}, ${esc(f.period)}.</li>`);
+    return `<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>${esc(personalInfo.name)}: ${esc(ATS.titulo)}</title>
+<style>
+@font-face { font-family: "Inter"; font-weight: 400; src: url("${fonte(400)}") format("woff"); }
+@font-face { font-family: "Inter"; font-weight: 600; src: url("${fonte(600)}") format("woff"); }
+@font-face { font-family: "Inter"; font-weight: 800; src: url("${fonte(800)}") format("woff"); }
+@page { size: A4; margin: 13mm 15mm 13mm; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 400 9.4pt/1.42 "Inter", Arial, sans-serif; color: #1a202c; }
+h1 { margin: 0; font-size: 21pt; font-weight: 800; line-height: 1.1; }
+.cargo { margin: 3pt 0 4pt; font-size: 10.5pt; font-weight: 600; color: #992A2B; }
+.contatos { margin: 0; color: #2d3748; }
+h2 { margin: 11pt 0 4pt; padding-bottom: 2pt; border-bottom: 1pt solid #992A2B; font-size: 10pt; font-weight: 800; color: #992A2B; text-transform: uppercase; letter-spacing: 0.04em; break-after: avoid; }
+p { margin: 0 0 3pt; }
+.item { margin-bottom: 7pt; break-inside: avoid; }
+.linha { display: flex; justify-content: space-between; gap: 10pt; }
+.linha b { font-weight: 800; font-size: 9.8pt; }
+.linha span { white-space: nowrap; color: #2d3748; }
+.papel { font-weight: 600; color: #2d3748; margin: 0 0 2pt; }
+ul { margin: 0 0 2pt; padding-left: 13pt; }
+li { margin-bottom: 1pt; }
+.tec { color: #2d3748; font-size: 8.8pt; }
+b { font-weight: 800; }
+.comp p { margin-bottom: 2pt; }
+.comp b { font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>${esc(personalInfo.name)}</h1>
+<p class="cargo">${esc(ATS.titulo)}</p>
+<p class="contatos">${esc(personalInfo.location)}, Brasil · ${esc(personalInfo.phone)} · ${esc(personalInfo.email)}</p>
+<p class="contatos">${esc(limpo(personalInfo.linkedin))} · ${esc(limpo(personalInfo.website))} · ${esc(limpo(personalInfo.github))}</p>
+
+<h2>Resumo profissional</h2>
+${ATS.resumo.map((r) => `<p>${esc(r)}</p>`).join("\n")}
+
+<h2>Competências-chave</h2>
+<div class="comp">${ATS.competencias.map(([n, v]) => `<p><b>${esc(n)}:</b> ${esc(v)}</p>`).join("")}</div>
+
+<h2>Experiência profissional</h2>
+${exps.join("\n")}
+
+<h2>Projetos selecionados</h2>
+${projs.join("\n")}
+
+<h2>Formação e certificações</h2>
+<ul>${cursos.join("")}</ul>
+<p>Portfólio e casos em ${esc(limpo(personalInfo.website))}. Referências mediante solicitação.</p>
+</body>
+</html>
+`;
+}
+
+function imprimir(conteudo, pdf) {
+    const pasta = mkdtempSync(join(tmpdir(), "curriculo-"));
+    const arquivoHtml = join(pasta, "curriculo.html");
+    writeFileSync(arquivoHtml, conteudo);
+    mkdirSync(dirname(pdf), { recursive: true });
+    // --no-pdf-header-footer: sem data, título e caminho do arquivo impressos nas margens.
+    execFileSync(CHROME, ["--headless=new", "--disable-gpu", "--no-pdf-header-footer", `--user-data-dir=${join(pasta, "perfil")}`, "--virtual-time-budget=4000", `--print-to-pdf=${pdf}`, pathToFileURL(arquivoHtml).href], { stdio: "ignore" });
+    console.log(`Currículo gerado: ${pdf}`);
+}
+
+const ats = process.argv.indexOf("--ats");
+if (ats >= 0) {
+    imprimir(htmlAts(), process.argv[ats + 1] ?? join(RAIZ, "..", "curriculo", "Fabio-Rugemtugem-Curriculo-ATS.pdf"));
+} else {
+    imprimir(html, join(RAIZ, "public", "curriculo", "Fabio-Rugemtugem-Curriculo.pdf"));
+}

@@ -56,13 +56,13 @@ export function EducationResume() {
         { value: 'graduation', label: 'Graduação', icon: GraduationCap },
         { value: 'postgrad', label: 'Pós-Graduação', icon: Award },
         { value: 'certification', label: 'Certificações', icon: Star },
-    ];
+    ].filter(f => f.value === 'all' || education.some(e => e.type === f.value));
 
     const stats = [
-        { value: education.filter(e => e.type === 'graduation').length, label: 'Graduações' },
-        { value: education.filter(e => e.type === 'postgrad').length, label: 'Pós-Graduações' },
-        { value: education.filter(e => e.type === 'certification').length, label: 'Certificações' },
-    ];
+        { value: education.filter(e => e.type === 'graduation').length, label: education.filter(e => e.type === 'graduation').length === 1 ? 'Graduação' : 'Graduações' },
+        { value: education.filter(e => e.type === 'postgrad').length, label: education.filter(e => e.type === 'postgrad').length === 1 ? 'Pós-Graduação' : 'Pós-Graduações' },
+        { value: education.filter(e => e.type === 'certification').length, label: education.filter(e => e.type === 'certification').length === 1 ? 'Certificação' : 'Certificações' },
+    ].filter(s => s.value > 0);
 
     return (
         <section
@@ -112,7 +112,7 @@ export function EducationResume() {
                     </div>
 
                     {/* Stats */}
-                    <div className="grid grid-cols-3 gap-4 max-w-3xl mx-auto mb-12">
+                    <div className={`grid ${stats.length === 3 ? "grid-cols-3 max-w-3xl" : "grid-cols-2 max-w-xl"} gap-4 mx-auto mb-12`}>
                         {stats.map((stat, index) => (
                             <motion.div
                                 key={stat.label}
