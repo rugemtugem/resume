@@ -26,7 +26,13 @@ const nextConfig: NextConfig = {
       { source: "/:caminho*", headers: site },
       { source: "/admin", headers: painel },
       { source: "/admin/:caminho*", headers: painel },
+      { source: "/crm", headers: painel },
+      { source: "/crm/:caminho*", headers: painel },
     ];
+  },
+  async rewrites() {
+    // O CRM da recolocação é um HTML estático que vem do repositório rugemtugem/crm (ver crm/publicar.sh).
+    return [{ source: "/crm", destination: "/crm/index.html" }];
   },
   async redirects() {
     // A calculadora saiu do site. O endereço antigo leva para a home.

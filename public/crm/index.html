@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>CRM da recolocação</title>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(/fontes/inter-latin-400-normal.woff) format("woff");font-display:swap}
+@font-face{font-family:Inter;font-weight:600;src:url(/fontes/inter-latin-600-normal.woff) format("woff");font-display:swap}
+@font-face{font-family:Inter;font-weight:800;src:url(/fontes/inter-latin-800-normal.woff) format("woff");font-display:swap}
+:root{--vinho:#992A2B;--laranja:#EE6936;--tinta:#2d3748;--suave:#4a5568;--linha:#e2e8f0;--nevoa:#f7fafc;--verde:#2f855a}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;color:var(--tinta);background:var(--nevoa);line-height:1.5;font-size:15px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;background:#fff;border-bottom:1px solid var(--linha);position:sticky;top:0;z-index:5}
+h1{font-size:18px;font-weight:800;margin:0;letter-spacing:-.02em}
+h1 span{color:var(--vinho)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+button,.botao{font:inherit;font-weight:600;font-size:14px;padding:.45em .95em;border-radius:999px;border:1px solid var(--vinho);background:#fff;color:var(--vinho);cursor:pointer}
+button.cheio{background:var(--vinho);color:#fff}
+button.acao{background:var(--laranja);border-color:var(--laranja);color:#1a202c}
+nav button[aria-current="page"]{background:var(--vinho);color:#fff}
+main{padding:20px;max-width:1400px;margin:0 auto}
+h2{font-size:20px;font-weight:800;margin:0 0 12px;letter-spacing:-.02em}
+h3{font-size:15px;font-weight:600;margin:18px 0 8px}
+.grade{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.cartao{background:#fff;border:1px solid var(--linha);border-radius:16px;padding:14px 16px}
+.meta b{font-size:26px;font-weight:800;display:block}
+.meta .barra{height:6px;background:var(--linha);border-radius:999px;margin-top:8px;overflow:hidden}
+.meta .barra i{display:block;height:100%;background:var(--vinho)}
+.meta.ok .barra i{background:var(--verde)}
+.pequeno{font-size:13px;color:var(--suave)}
+.quadro{display:flex;gap:12px;overflow-x:auto;padding-bottom:12px;align-items:flex-start}
+.coluna{min-width:240px;max-width:260px;flex:0 0 auto;background:#edf2f7;border-radius:14px;padding:10px}
+.coluna h3{margin:2px 4px 10px;display:flex;justify-content:space-between}
+.card{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left;color:var(--tinta);font-weight:400;display:block}
+.card:hover{border-color:var(--vinho)}
+.card b{display:block;font-weight:600}
+.selo{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:#edf2f7;color:var(--suave);margin:4px 4px 0 0}
+.selo.atrasado{background:#fed7d7;color:#822727}
+.selo.hoje{background:#fefcbf;color:#744210}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--linha);vertical-align:top}
+th{background:#edf2f7;font-weight:600;font-size:13px}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#fffaf5}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input,select,textarea{font:inherit;font-size:14px;padding:.5em .7em;border:1px solid #cbd5e0;border-radius:10px;background:#fff;color:var(--tinta);width:100%}
+.filtros input,.filtros select{width:auto}
+dialog{border:none;border-radius:18px;padding:0;width:min(720px,96vw);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(26,32,44,.5)}
+form.ficha{padding:20px}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.campos label{font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.campos .largo{grid-column:1/-1}
+.rodape{display:flex;gap:8px;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.historico{font-size:13px;margin:6px 0 0;padding-left:18px}
+.vazio{text-align:center;padding:40px 20px}
+.aviso{background:#fff4ec;border:1px solid var(--laranja);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+:focus-visible{outline:2px solid var(--vinho);outline-offset:2px}
+@media (max-width:640px){.campos{grid-template-columns:1fr}main{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>CRM da <span>recolocação</span></h1>
+  <nav aria-label="Telas">
+    <button type="button" data-tela="hoje" aria-current="page">Hoje</button>
+    <button type="button" data-tela="quadro">Quadro</button>
+    <button type="button" data-tela="lista">Lista</button>
+    <button type="button" data-tela="dados">Dados</button>
+  </nav>
+  <button type="button" class="acao" id="nova">Nova oportunidade</button>
+</header>
+<main id="conteudo"></main>
+
+<dialog id="dialogo" aria-labelledby="titulo-ficha">
+  <form class="ficha" method="dialog" id="ficha">
+    <h2 id="titulo-ficha">Oportunidade</h2>
+    <div class="campos">
+      <label>Empresa<input name="empresa" required></label>
+      <label>Cargo<input name="cargo"></label>
+      <label>Estágio<select name="estagio"></select></label>
+      <label>Prioridade<select name="tier"><option></option><option>P1</option><option>P2</option><option>P3</option><option>Tier 1</option><option>Tier 2</option><option>Tier 3</option></select></label>
+      <label class="largo">Link da vaga ou da empresa<input name="link" type="url" placeholder="https://"></label>
+      <label>Recrutador<input name="recrutador"></label>
+      <label>Gestor<input name="gestor"></label>
+      <label>Canal de origem<select name="canal"><option></option><option>vaga aberta</option><option>mercado oculto</option><option>indicação</option><option>headhunter</option><option>recrutador me chamou</option><option>aderência</option></select></label>
+      <label>Versão do currículo<select name="versao"><option></option><option>IA</option><option>Soluções</option><option>Site</option></select></label>
+      <label>Data da candidatura<input name="dataCandidatura" type="date"></label>
+      <label>Primeiro contato<input name="primeiroContato" type="date"></label>
+      <label>Próxima ação<input name="proximaAcao"></label>
+      <label>Data do follow-up<input name="dataFollowup" type="date"></label>
+      <label>Aderência<input name="aderencia"></label>
+      <label>Salário ou faixa<input name="salario"></label>
+      <label class="largo">Observações<textarea name="obs" rows="3"></textarea></label>
+      <label class="largo">Registrar o que aconteceu agora (entra no histórico com a data de hoje)<input name="nota" placeholder="Ex.: mandei mensagem para o gestor"></label>
+    </div>
+    <ul class="historico" id="historico"></ul>
+    <div class="rodape">
+      <button type="button" id="excluir">Excluir</button>
+      <span><button type="button" id="cancelar">Cancelar</button> <button type="submit" class="cheio">Salvar</button></span>
+    </div>
+  </form>
+</dialog>
+
+<script>
+// Tudo fica no navegador (localStorage). Nada vai para o servidor: a página publicada é só a casca.
+(() => {
+  const CHAVE = "recoloca-crm-v1";
+  const ESTAGIOS = ["Mapeada", "Contato identificado", "Abordagem feita", "Conversa", "Candidatura", "Entrevista RH", "Entrevista técnica", "Entrevista com gestor", "Proposta", "Contratado", "Encerrado"];
+  const RESPONDEU = new Set(ESTAGIOS.slice(ESTAGIOS.indexOf("Conversa")).filter((e) => e !== "Candidatura" && e !== "Encerrado"));
+  // metas da fase 1 com 10 horas por semana (plano Recoloca 360)
+  const METAS = [["candidatura", "Candidaturas", 5, 8, "candidatura"], ["abordagem", "Abordagens", 8, 12, "abordagem"], ["conexao", "Conexões", 15, 20, "conexão"], ["comentario", "Comentários", 10, 10, "comentário"], ["publicacao", "Publicações", 2, 2, "publicação"], ["conversa", "Conversas", 3, 3, "conversa"]];
+
+  let estado = { oportunidades: [], atividades: [] };
+  try { estado = { ...estado, ...JSON.parse(localStorage.getItem(CHAVE) || "{}") }; } catch {}
+  const salvar = () => localStorage.setItem(CHAVE, JSON.stringify(estado));
+  const hoje = () => new Date().toLocaleDateString("sv-SE");
+  const id = () => Math.random().toString(36).slice(2, 10);
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const dataBR = (d) => (d ? d.split("-").reverse().join("/") : "");
+  const inicioSemana = () => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toLocaleDateString("sv-SE"); };
+  const conteudo = document.getElementById("conteudo");
+  let tela = "hoje", filtro = { busca: "", estagio: "", versao: "" };
+
+  function seloFollowup(o) {
+    if (!o.dataFollowup || ["Contratado", "Encerrado"].includes(o.estagio)) return "";
+    const h = hoje();
+    if (o.dataFollowup < h) return `<span class="selo atrasado">atrasado ${dataBR(o.dataFollowup)}</span>`;
+    if (o.dataFollowup === h) return `<span class="selo hoje">hoje</span>`;
+    return `<span class="selo">${dataBR(o.dataFollowup)}</span>`;
+  }
+  const card = (o) => `<button type="button" class="card" data-id="${o.id}"><b>${esc(o.empresa)}</b>${esc(o.cargo)}<br>${o.tier ? `<span class="selo">${esc(o.tier)}</span>` : ""}${o.versao ? `<span class="selo">CV ${esc(o.versao)}</span>` : ""}${seloFollowup(o)}${o.proximaAcao ? `<div class="pequeno">${esc(o.proximaAcao)}</div>` : ""}</button>`;
+
+  function telaHoje() {
+    const h = hoje(), ini = inicioSemana();
+    const pend = estado.oportunidades.filter((o) => o.dataFollowup && o.dataFollowup <= h && !["Contratado", "Encerrado"].includes(o.estagio)).sort((a, b) => a.dataFollowup.localeCompare(b.dataFollowup));
+    const semana = estado.atividades.filter((a) => a.data >= ini);
+    const metas = METAS.map(([k, nome, min, max, um]) => {
+      const n = semana.filter((a) => a.tipo === k).length, pct = Math.min(100, Math.round((n / max) * 100));
+      return `<div class="cartao meta ${n >= min ? "ok" : ""}"><span class="pequeno">${nome} na semana</span><b>${n}</b><span class="pequeno">meta ${min === max ? min : min + " a " + max}</span><div class="barra"><i style="width:${pct}%"></i></div>
+        <button type="button" data-ativ="${k}" style="margin-top:8px">+1 ${um}</button></div>`;
+    }).join("");
+    const vers = ["IA", "Soluções", "Site"].map((v) => {
+      const env = estado.oportunidades.filter((o) => o.versao === v && (o.dataCandidatura || RESPONDEU.has(o.estagio)));
+      const resp = env.filter((o) => RESPONDEU.has(o.estagio) || o.estagio === "Contratado");
+      return env.length ? `<tr><td>${v}</td><td>${env.length}</td><td>${resp.length}</td><td>${Math.round((resp.length / env.length) * 100)}%</td></tr>` : "";
+    }).join("");
+    const ativos = estado.oportunidades.filter((o) => !["Mapeada", "Encerrado"].includes(o.estagio)).length;
+    conteudo.innerHTML = `${estado.oportunidades.length ? "" : `<div class="aviso">O CRM está vazio neste navegador. Vá em <b>Dados</b> e importe o <code>recoloca-crm.csv</code> ou um backup.</div>`}
+      <h2>Follow-ups para hoje e atrasados (${pend.length})</h2>
+      <div class="grade">${pend.map(card).join("") || `<p class="pequeno">Nada vencido. Bom sinal.</p>`}</div>
+      <h3>Metas da semana (desde ${dataBR(ini)})</h3>
+      <p class="pequeno">Cada botão +1 registra uma atividade de hoje. Candidatura registrada pela ficha também conta.</p>
+      <div class="grade">${metas}</div>
+      <h3>Resposta por versão do currículo</h3>
+      ${vers ? `<table><thead><tr><th>Versão</th><th>Enviadas</th><th>Com resposta</th><th>Taxa</th></tr></thead><tbody>${vers}</tbody></table><p class="pequeno">"Com resposta" = chegou a conversa, entrevista, proposta ou contratação.</p>` : `<p class="pequeno">Marque a versão do currículo em cada candidatura para ver a comparação (decisão do teste em 21/12).</p>`}
+      <h3>Em andamento: ${ativos} · Mapeadas: ${estado.oportunidades.filter((o) => o.estagio === "Mapeada").length}</h3>`;
+  }
+
+  function telaQuadro() {
+    conteudo.innerHTML = `<div class="quadro">${ESTAGIOS.map((e) => {
+      const itens = estado.oportunidades.filter((o) => o.estagio === e);
+      return `<section class="coluna" aria-label="${e}"><h3><span>${e}</span><span class="pequeno">${itens.length}</span></h3>${itens.map(card).join("")}</section>`;
+    }).join("")}</div>`;
+  }
+
+  function telaLista() {
+    const b = filtro.busca.toLowerCase();
+    const itens = estado.oportunidades.filter((o) => (!b || [o.empresa, o.cargo, o.recrutador, o.gestor, o.obs].join(" ").toLowerCase().includes(b)) && (!filtro.estagio || o.estagio === filtro.estagio) && (!filtro.versao || o.versao === filtro.versao));
+    conteudo.innerHTML = `<div class="filtros">
+      <input type="search" id="busca" placeholder="Buscar empresa, cargo, pessoa" value="${esc(filtro.busca)}" aria-label="Buscar">
+      <select id="f-estagio" aria-label="Estágio"><option value="">Todos os estágios</option>${ESTAGIOS.map((e) => `<option ${filtro.estagio === e ? "selected" : ""}>${e}</option>`).join("")}</select>
+      <select id="f-versao" aria-label="Versão do currículo"><option value="">Todas as versões</option>${["IA", "Soluções", "Site"].map((v) => `<option ${filtro.versao === v ? "selected" : ""}>${v}</option>`).join("")}</select>
+      <span class="pequeno" style="align-self:center">${itens.length} de ${estado.oportunidades.length}</span></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Empresa</th><th>Cargo</th><th>Prioridade</th><th>Estágio</th><th>Versão</th><th>Próxima ação</th><th>Follow-up</th></tr></thead><tbody>
+      ${itens.map((o) => `<tr data-id="${o.id}"><td><b>${esc(o.empresa)}</b></td><td>${esc(o.cargo)}</td><td>${esc(o.tier)}</td><td>${esc(o.estagio)}</td><td>${esc(o.versao)}</td><td>${esc(o.proximaAcao)}</td><td>${seloFollowup(o)}</td></tr>`).join("")}
+      </tbody></table></div>`;
+    const busca = document.getElementById("busca");
+    busca.addEventListener("input", () => { filtro.busca = busca.value; const pos = busca.selectionStart; telaLista(); const n = document.getElementById("busca"); n.focus(); n.setSelectionRange(pos, pos); });
+    document.getElementById("f-estagio").addEventListener("change", (e) => { filtro.estagio = e.target.value; telaLista(); });
+    document.getElementById("f-versao").addEventListener("change", (e) => { filtro.versao = e.target.value; telaLista(); });
+  }
+
+  function telaDados() {
+    conteudo.innerHTML = `<h2>Dados</h2>
+      <p>Os dados ficam só neste navegador. Para usar em outro aparelho ou não perder nada, baixe um backup de vez em quando e importe do outro lado.</p>
+      <div class="grade">
+        <div class="cartao"><h3>Importar CSV</h3><p class="pequeno">O <code>recoloca-crm.csv</code> da pasta curriculo (separador ponto e vírgula). Junta com o que já existe, sem duplicar empresa e cargo.</p><input type="file" id="csv" accept=".csv,text/csv"></div>
+        <div class="cartao"><h3>Backup</h3><p class="pequeno">Arquivo .json com tudo, inclusive o histórico e as atividades.</p><button type="button" id="baixar-json" class="cheio">Baixar backup</button><p class="pequeno" style="margin-top:10px">Restaurar (substitui o que está aqui):</p><input type="file" id="json" accept=".json,application/json"></div>
+        <div class="cartao"><h3>Exportar CSV</h3><p class="pequeno">Para abrir no Excel ou no Google Planilhas.</p><button type="button" id="baixar-csv">Baixar CSV</button></div>
+      </div>
+      <p class="pequeno" style="margin-top:16px">${estado.oportunidades.length} oportunidades e ${estado.atividades.length} atividades registradas.</p>`;
+    document.getElementById("csv").addEventListener("change", async (e) => { const f = e.target.files[0]; if (f) importarCSV(await f.text()); });
+    document.getElementById("json").addEventListener("change", async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.oportunidades)) throw 0; if (!confirm("Substituir os dados deste navegador pelo backup?")) return; estado = { oportunidades: d.oportunidades, atividades: d.atividades || [] }; salvar(); alert("Backup restaurado."); mostrar("hoje"); }
+      catch { alert("Esse arquivo não é um backup do CRM."); }
+    });
+    document.getElementById("baixar-json").addEventListener("click", () => baixar(JSON.stringify(estado, null, 1), `crm-recolocacao-${hoje()}.json`, "application/json"));
+    document.getElementById("baixar-csv").addEventListener("click", exportarCSV);
+  }
+
+  // colunas do recoloca-crm.csv, na ordem
+  const COLUNAS = [["empresa", "empresa"], ["tier", "Tier"], ["cargo", "cargo"], ["link", "link"], ["aderencia", "aderência"], ["recrutador", "recrutador"], ["gestor", "gestor"], ["canal", "canal de origem"], ["versao", "versão do currículo"], ["dataCandidatura", "data da candidatura"], ["primeiroContato", "primeiro contato"], ["ultimaInteracao", "última interação"], ["estagio", "estágio"], ["proximaAcao", "próxima ação"], ["dataFollowup", "data do follow-up"], ["salario", "salário"], ["obs", "observações"]];
+  function lerCSV(texto) {
+    texto = texto.replace(/^﻿/, "");
+    const sep = texto.split("\n")[0].includes(";") ? ";" : ",";
+    const linhas = []; let campo = "", linha = [], aspas = false;
+    for (let i = 0; i < texto.length; i++) {
+      const c = texto[i];
+      if (aspas) { if (c === '"' && texto[i + 1] === '"') { campo += '"'; i++; } else if (c === '"') aspas = false; else campo += c; }
+      else if (c === '"') aspas = true;
+      else if (c === sep) { linha.push(campo); campo = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && texto[i + 1] === "\n") i++; linha.push(campo); linhas.push(linha); linha = []; campo = ""; }
+      else campo += c;
+    }
+    if (campo || linha.length) { linha.push(campo); linhas.push(linha); }
+    return linhas.filter((l) => l.some((x) => x.trim()));
+  }
+  const paraISO = (d) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((d || "").trim()); return m ? `${m[3]}-${m[2]}-${m[1]}` : (d || "").trim(); };
+  function importarCSV(texto) {
+    const [cab, ...linhas] = lerCSV(texto);
+    const idx = COLUNAS.map(([, rot]) => cab.findIndex((c) => c.trim().toLowerCase() === rot.toLowerCase()));
+    if (idx[0] < 0) return alert("Não achei a coluna 'empresa' no CSV.");
+    const existe = new Set(estado.oportunidades.map((o) => (o.empresa + "|" + o.cargo).toLowerCase()));
+    let novas = 0;
+    for (const l of linhas) {
+      const o = { id: id(), historico: [] };
+      COLUNAS.forEach(([k], i) => { o[k] = idx[i] >= 0 ? (l[idx[i]] || "").trim() : ""; });
+      ["dataCandidatura", "primeiroContato", "ultimaInteracao", "dataFollowup"].forEach((k) => (o[k] = paraISO(o[k])));
+      if (!ESTAGIOS.includes(o.estagio)) o.estagio = "Mapeada";
+      const chave = (o.empresa + "|" + o.cargo).toLowerCase();
+      if (!o.empresa || existe.has(chave)) continue;
+      existe.add(chave); estado.oportunidades.push(o); novas++;
+    }
+    salvar(); alert(`${novas} oportunidades importadas.`); mostrar("quadro");
+  }
+  function exportarCSV() {
+    const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const linhas = [COLUNAS.map(([, r]) => r).join(";"), ...estado.oportunidades.map((o) => COLUNAS.map(([k]) => q(/^\d{4}-\d{2}-\d{2}$/.test(o[k] || "") ? dataBR(o[k]) : o[k])).join(";"))];
+    baixar("﻿" + linhas.join("\n"), `crm-recolocacao-${hoje()}.csv`, "text/csv");
+  }
+  function baixar(conteudo, nome, tipo) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([conteudo], { type: tipo + ";charset=utf-8" }));
+    a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // ficha
+  const dialogo = document.getElementById("dialogo"), ficha = document.getElementById("ficha");
+  ficha.estagio.innerHTML = ESTAGIOS.map((e) => `<option>${e}</option>`).join("");
+  let atual = null;
+  function abrir(o) {
+    atual = o || null;
+    const dados = o || { estagio: "Mapeada" };
+    for (const el of ficha.elements) if (el.name && el.name !== "nota") el.value = dados[el.name] || "";
+    ficha.nota.value = "";
+    document.getElementById("titulo-ficha").textContent = o ? o.empresa : "Nova oportunidade";
+    document.getElementById("historico").innerHTML = (o?.historico || []).slice().reverse().map((h) => `<li><b>${dataBR(h.data)}</b> ${esc(h.texto)}</li>`).join("");
+    document.getElementById("excluir").hidden = !o;
+    dialogo.showModal();
+  }
+  ficha.addEventListener("submit", () => {
+    const o = atual || { id: id(), historico: [] };
+    const antes = { estagio: o.estagio, dataCandidatura: o.dataCandidatura };
+    for (const el of ficha.elements) if (el.name && el.name !== "nota") o[el.name] = el.value.trim();
+    if (!o.empresa) return;
+    if (!atual) { estado.oportunidades.push(o); o.historico.push({ data: hoje(), texto: "Oportunidade criada" }); }
+    if (atual && antes.estagio !== o.estagio) o.historico.push({ data: hoje(), texto: `Estágio: ${antes.estagio} → ${o.estagio}` });
+    if (ficha.nota.value.trim()) o.historico.push({ data: hoje(), texto: ficha.nota.value.trim() });
+    // candidatura nova conta na meta da semana
+    if (o.dataCandidatura && o.dataCandidatura !== antes.dataCandidatura) estado.atividades.push({ data: o.dataCandidatura, tipo: "candidatura", ref: o.id });
+    o.ultimaInteracao = hoje();
+    salvar(); mostrar(tela);
+  });
+  document.getElementById("cancelar").addEventListener("click", () => dialogo.close());
+  document.getElementById("excluir").addEventListener("click", () => {
+    if (!atual || !confirm(`Excluir ${atual.empresa}?`)) return;
+    estado.oportunidades = estado.oportunidades.filter((o) => o !== atual); salvar(); dialogo.close(); mostrar(tela);
+  });
+
+  conteudo.addEventListener("click", (e) => {
+    const alvo = e.target.closest("[data-id]");
+    if (alvo) return abrir(estado.oportunidades.find((o) => o.id === alvo.dataset.id));
+    const at = e.target.closest("[data-ativ]");
+    if (at) { estado.atividades.push({ data: hoje(), tipo: at.dataset.ativ }); salvar(); telaHoje(); }
+  });
+  document.getElementById("nova").addEventListener("click", () => abrir(null));
+  document.querySelectorAll("[data-tela]").forEach((b) => b.addEventListener("click", () => mostrar(b.dataset.tela)));
+  function mostrar(t) {
+    tela = t;
+    document.querySelectorAll("[data-tela]").forEach((b) => (b.dataset.tela === t ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
+    ({ hoje: telaHoje, quadro: telaQuadro, lista: telaLista, dados: telaDados })[t]();
+  }
+  mostrar("hoje");
+})();
+</script>
+</body>
+</html>
