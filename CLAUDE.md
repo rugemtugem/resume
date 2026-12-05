@@ -15,7 +15,8 @@ soluções em IA e gestão de projetos para empresas. Responda sempre em portugu
 4. **Servidor e banco de produção só com autorização explícita na hora**, e com cópia de segurança antes de
    apagar qualquer coisa.
 5. **Não invente número, cliente, depoimento nem resultado.** Sem fonte, sem número.
-6. Commits com a identidade `rugemtugem <5911089+rugemtugem@users.noreply.github.com>`.
+6. Commits com a identidade `rugemtugem <5911089+rugemtugem@users.noreply.github.com>`, sem assinatura do Claude:
+   nada de `Co-Authored-By: Claude` no commit nem `Generated with Claude Code` em PR.
 
 ## Como rodar
 
