@@ -48,6 +48,8 @@ CREATE TABLE IF NOT EXISTS story_clique (dia TEXT NOT NULL, slug TEXT NOT NULL, 
 CREATE TABLE IF NOT EXISTS link_curto (codigo TEXT PRIMARY KEY, titulo TEXT NOT NULL, destino TEXT NOT NULL, utm_source TEXT NOT NULL DEFAULT '', utm_medium TEXT NOT NULL DEFAULT '', utm_campaign TEXT NOT NULL DEFAULT '', criado_em TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS indexacao (url TEXT PRIMARY KEY, lida_em TEXT NOT NULL, dados TEXT NOT NULL DEFAULT '{}', erro TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS link_clique (dia TEXT NOT NULL, codigo TEXT NOT NULL, cliques INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, codigo));
+CREATE TABLE IF NOT EXISTS crm_estado (id INTEGER PRIMARY KEY CHECK (id = 1), versao INTEGER NOT NULL, json TEXT NOT NULL, em TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS crm_vaga (slug TEXT PRIMARY KEY, titulo TEXT NOT NULL, empresa TEXT NOT NULL, local TEXT NOT NULL, link TEXT NOT NULL, publicada_em TEXT NOT NULL, achada_em TEXT NOT NULL, termo TEXT NOT NULL, ingles INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'nova');
 `;
 
 let conexao: Database.Database | null | undefined;

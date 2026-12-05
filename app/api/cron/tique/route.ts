@@ -8,6 +8,7 @@ import { publicarVencidosDoLinkedin } from "@/lib/linkedin/fila";
 import { capturarRedes } from "@/lib/metricas/redes";
 import { renovarLinkedinSePreciso } from "@/lib/linkedin/oauth";
 import { atualizarIndexacao } from "@/lib/seo/indexacao";
+import { buscarVagasDoAlerta } from "@/lib/crm";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -76,6 +77,12 @@ export async function POST(request: Request) {
             } catch (erro) {
                 console.error("Indexação:", erro instanceof Error ? erro.message : erro);
             }
+        }
+
+        // Alerta de vagas da recolocação: uma busca por dia, o resultado aparece na aba Vagas novas do /crm.
+        if (primeiraVezHoje("vagas")) {
+            const vagas = await buscarVagasDoAlerta();
+            if (vagas.novas + vagas.erros > 0) partes.push(`Vagas: ${vagas.novas} novas${vagas.erros > 0 ? `, ${vagas.erros} buscas com erro` : ""}.`);
         }
 
         registrarBatimento(partes.length > 0 ? partes.join(" ") : "Nada para publicar.");

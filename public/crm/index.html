@@ -57,17 +57,23 @@ form.ficha{padding:20px}
 .historico{font-size:13px;margin:6px 0 0;padding-left:18px}
 .vazio{text-align:center;padding:40px 20px}
 .aviso{background:#fff4ec;border:1px solid var(--laranja);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.sinc{font-size:12px;color:var(--suave)}
+.sinc a{color:var(--vinho);font-weight:600}
+.vaga{display:flex;flex-direction:column;gap:6px}
+.vaga .botoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+a.botao{text-decoration:none;display:inline-block}
 :focus-visible{outline:2px solid var(--vinho);outline-offset:2px}
 @media (max-width:640px){.campos{grid-template-columns:1fr}main{padding:12px}}
 </style>
 </head>
 <body>
 <header>
-  <h1>CRM da <span>recolocação</span></h1>
+  <div><h1>CRM da <span>recolocação</span></h1><div class="sinc" id="sinc" aria-live="polite"></div></div>
   <nav aria-label="Telas">
     <button type="button" data-tela="hoje" aria-current="page">Hoje</button>
     <button type="button" data-tela="quadro">Quadro</button>
     <button type="button" data-tela="lista">Lista</button>
+    <button type="button" data-tela="vagas" id="aba-vagas">Vagas novas</button>
     <button type="button" data-tela="dados">Dados</button>
   </nav>
   <button type="button" class="acao" id="nova">Nova oportunidade</button>
@@ -85,7 +91,7 @@ form.ficha{padding:20px}
       <label class="largo">Link da vaga ou da empresa<input name="link" type="url" placeholder="https://"></label>
       <label>Recrutador<input name="recrutador"></label>
       <label>Gestor<input name="gestor"></label>
-      <label>Canal de origem<select name="canal"><option></option><option>vaga aberta</option><option>mercado oculto</option><option>indicação</option><option>headhunter</option><option>recrutador me chamou</option><option>aderência</option></select></label>
+      <label>Canal de origem<select name="canal"><option></option><option>vaga aberta</option><option>mercado oculto</option><option>indicação</option><option>headhunter</option><option>recrutador me chamou</option><option>aderência</option><option>alerta de vagas</option></select></label>
       <label>Versão do currículo<select name="versao"><option></option><option>IA</option><option>Soluções</option><option>Site</option></select></label>
       <label>Data da candidatura<input name="dataCandidatura" type="date"></label>
       <label>Primeiro contato<input name="primeiroContato" type="date"></label>
@@ -105,7 +111,8 @@ form.ficha{padding:20px}
 </dialog>
 
 <script>
-// Tudo fica no navegador (localStorage). Nada vai para o servidor: a página publicada é só a casca.
+// A página é só a casca. Com o painel logado, os dados vão para o servidor e o celular vê o mesmo que o computador;
+// sem login, ficam só no localStorage deste navegador.
 (() => {
   const CHAVE = "recoloca-crm-v1";
   const ESTAGIOS = ["Mapeada", "Contato identificado", "Abordagem feita", "Conversa", "Candidatura", "Entrevista RH", "Entrevista técnica", "Entrevista com gestor", "Proposta", "Contratado", "Encerrado"];
@@ -115,7 +122,53 @@ form.ficha{padding:20px}
 
   let estado = { oportunidades: [], atividades: [] };
   try { estado = { ...estado, ...JSON.parse(localStorage.getItem(CHAVE) || "{}") }; } catch {}
-  const salvar = () => localStorage.setItem(CHAVE, JSON.stringify(estado));
+  const API = "/admin/crm-dados";
+  let versao = 0, conectado = false, vagas = [], envio = null, enviando = false, pendente = false;
+  const sinc = document.getElementById("sinc");
+  const avisar = (html) => (sinc.innerHTML = html);
+  const semLogin = () => { conectado = false; avisar(`Só neste aparelho. <a href="/admin/login?volta=/crm">Entrar no painel</a> para sincronizar.`); };
+  const salvar = () => {
+    localStorage.setItem(CHAVE, JSON.stringify(estado));
+    if (!conectado) return;
+    pendente = true; avisar("Salvando...");
+    clearTimeout(envio); envio = setTimeout(enviar, 600);
+  };
+  async function enviar() {
+    if (enviando) { envio = setTimeout(enviar, 400); return; }
+    enviando = true;
+    try {
+      const r = await fetch(API, { method: "PUT", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ versao, estado }) });
+      if (r.status === 401) return semLogin();
+      const d = await r.json();
+      if (r.status === 409) {
+        // outro aparelho gravou antes: vale o que está no servidor
+        versao = d.versao; pendente = false; estado = d.estado || estado; localStorage.setItem(CHAVE, JSON.stringify(estado));
+        avisar("Outro aparelho gravou antes. Carreguei a versão do servidor: confira a sua última mudança."); mostrar(tela); return;
+      }
+      if (!r.ok) throw new Error(d.erro || r.status);
+      versao = d.versao; pendente = false; avisar("Sincronizado.");
+    } catch { avisar("Sem conexão. Ficou salvo neste aparelho; tento de novo na próxima mudança."); }
+    finally { enviando = false; }
+  }
+  async function carregar() {
+    try {
+      const r = await fetch(API, { credentials: "same-origin", cache: "no-store" });
+      if (r.status === 401) return semLogin();
+      if (!r.ok) throw 0;
+      const d = await r.json();
+      conectado = true; vagas = d.vagas || [];
+      if (d.estado) { versao = d.versao; estado = { oportunidades: [], atividades: [], ...d.estado }; localStorage.setItem(CHAVE, JSON.stringify(estado)); avisar("Sincronizado."); }
+      else if (estado.oportunidades.length) { versao = d.versao; avisar("Levando os dados deste aparelho para o servidor..."); await enviar(); }
+      else avisar("Sincronizado. O CRM ainda está vazio: importe o CSV em Dados.");
+      contarVagas(); mostrar(tela);
+    } catch { avisar("Sem conexão. Mostrando o que está salvo neste aparelho."); }
+  }
+  const vagasNovas = () => vagas.filter((v) => v.status === "nova");
+  const contarVagas = () => (document.getElementById("aba-vagas").textContent = `Vagas novas${vagasNovas().length ? ` (${vagasNovas().length})` : ""}`);
+  async function marcar(v, status) {
+    v.status = status; contarVagas();
+    try { await fetch(API, { method: "PATCH", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug: v.slug, status }) }); } catch {}
+  }
   const hoje = () => new Date().toLocaleDateString("sv-SE");
   const id = () => Math.random().toString(36).slice(2, 10);
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -148,7 +201,8 @@ form.ficha{padding:20px}
       return env.length ? `<tr><td>${v}</td><td>${env.length}</td><td>${resp.length}</td><td>${Math.round((resp.length / env.length) * 100)}%</td></tr>` : "";
     }).join("");
     const ativos = estado.oportunidades.filter((o) => !["Mapeada", "Encerrado"].includes(o.estagio)).length;
-    conteudo.innerHTML = `${estado.oportunidades.length ? "" : `<div class="aviso">O CRM está vazio neste navegador. Vá em <b>Dados</b> e importe o <code>recoloca-crm.csv</code> ou um backup.</div>`}
+    conteudo.innerHTML = `${estado.oportunidades.length ? "" : `<div class="aviso">O CRM está vazio. Vá em <b>Dados</b> e importe o <code>recoloca-crm.csv</code> ou um backup.</div>`}
+      ${vagasNovas().length ? `<div class="aviso">${vagasNovas().length} vagas novas no alerta diário. <button type="button" data-ir="vagas">Ver vagas</button></div>` : ""}
       <h2>Follow-ups para hoje e atrasados (${pend.length})</h2>
       <div class="grade">${pend.map(card).join("") || `<p class="pequeno">Nada vencido. Bom sinal.</p>`}</div>
       <h3>Metas da semana (desde ${dataBR(ini)})</h3>
@@ -183,9 +237,29 @@ form.ficha{padding:20px}
     document.getElementById("f-versao").addEventListener("change", (e) => { filtro.versao = e.target.value; telaLista(); });
   }
 
+  let todasAsVagas = false;
+  function telaVagas() {
+    if (!conectado) { conteudo.innerHTML = `<h2>Vagas novas</h2><p>O alerta diário roda no servidor. <a href="/admin/login?volta=/crm">Entre no painel</a> para ver as vagas.</p>`; return; }
+    const lista = todasAsVagas ? vagas : vagasNovas();
+    conteudo.innerHTML = `<h2>Vagas novas</h2>
+      <p class="pequeno">Busca automática uma vez por dia no agregador freehire.me (LinkedIn, Gupy, Catho e outros), com os termos do plano. Entra só vaga no Brasil, na Grande SP ou remota, publicada nos últimos 3 dias e fora de júnior, estágio e designer. Confira na página da vaga se ela ainda está aberta.</p>
+      <p><label class="pequeno"><input type="checkbox" id="todas" style="width:auto" ${todasAsVagas ? "checked" : ""}> Mostrar também as já adicionadas e descartadas (últimos 30 dias)</label></p>
+      <div class="grade">${lista.map((v) => `<div class="cartao vaga"><b>${esc(v.titulo)}</b><span>${esc(v.empresa)}</span><span class="pequeno">${esc(v.local)} · publicada ${dataBR(v.publicada_em)}</span>
+        <div>${v.ingles ? `<span class="selo">anúncio em inglês</span>` : ""}<span class="selo">${esc(v.termo)}</span>${v.status !== "nova" ? `<span class="selo">${esc(v.status)}</span>` : ""}</div>
+        <div class="botoes"><a class="botao" href="${esc(v.link)}" target="_blank" rel="noopener">Ver vaga</a>${v.status === "nova" ? `<button type="button" class="cheio" data-vaga="${esc(v.slug)}" data-status="adicionada">Adicionar ao CRM</button><button type="button" data-vaga="${esc(v.slug)}" data-status="descartada">Descartar</button>` : ""}</div></div>`).join("") || `<p class="pequeno">Nenhuma vaga nova agora. A próxima busca roda à meia-noite.</p>`}</div>`;
+    document.getElementById("todas").addEventListener("change", (e) => { todasAsVagas = e.target.checked; telaVagas(); });
+  }
+  function adicionarVaga(v) {
+    const chave = (v.empresa + "|" + v.titulo).toLowerCase();
+    if (!estado.oportunidades.some((o) => (o.empresa + "|" + o.cargo).toLowerCase() === chave)) {
+      estado.oportunidades.push({ id: id(), empresa: v.empresa || "(sem empresa)", cargo: v.titulo, link: v.link, canal: "alerta de vagas", estagio: "Mapeada", obs: v.local, proximaAcao: "Avaliar e candidatar", historico: [{ data: hoje(), texto: "Veio do alerta de vagas" }] });
+      salvar();
+    }
+  }
+
   function telaDados() {
     conteudo.innerHTML = `<h2>Dados</h2>
-      <p>Os dados ficam só neste navegador. Para usar em outro aparelho ou não perder nada, baixe um backup de vez em quando e importe do outro lado.</p>
+      <p>${conectado ? "Os dados estão no servidor, atrás da senha do painel: celular e computador veem o mesmo. Baixe um backup de vez em quando mesmo assim." : `Os dados estão só neste navegador. <a href="/admin/login?volta=/crm">Entre no painel</a> para sincronizar com o celular e o computador.`}</p>
       <div class="grade">
         <div class="cartao"><h3>Importar CSV</h3><p class="pequeno">O <code>recoloca-crm.csv</code> da pasta curriculo (separador ponto e vírgula). Junta com o que já existe, sem duplicar empresa e cargo.</p><input type="file" id="csv" accept=".csv,text/csv"></div>
         <div class="cartao"><h3>Backup</h3><p class="pequeno">Arquivo .json com tudo, inclusive o histórico e as atividades.</p><button type="button" id="baixar-json" class="cheio">Baixar backup</button><p class="pequeno" style="margin-top:10px">Restaurar (substitui o que está aqui):</p><input type="file" id="json" accept=".json,application/json"></div>
@@ -284,6 +358,15 @@ form.ficha{padding:20px}
   conteudo.addEventListener("click", (e) => {
     const alvo = e.target.closest("[data-id]");
     if (alvo) return abrir(estado.oportunidades.find((o) => o.id === alvo.dataset.id));
+    const ir = e.target.closest("[data-ir]");
+    if (ir) return mostrar(ir.dataset.ir);
+    const bv = e.target.closest("[data-vaga]");
+    if (bv) {
+      const v = vagas.find((x) => x.slug === bv.dataset.vaga);
+      if (!v) return;
+      if (bv.dataset.status === "adicionada") adicionarVaga(v);
+      marcar(v, bv.dataset.status); return telaVagas();
+    }
     const at = e.target.closest("[data-ativ]");
     if (at) { estado.atividades.push({ data: hoje(), tipo: at.dataset.ativ }); salvar(); telaHoje(); }
   });
@@ -292,9 +375,12 @@ form.ficha{padding:20px}
   function mostrar(t) {
     tela = t;
     document.querySelectorAll("[data-tela]").forEach((b) => (b.dataset.tela === t ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
-    ({ hoje: telaHoje, quadro: telaQuadro, lista: telaLista, dados: telaDados })[t]();
+    ({ hoje: telaHoje, quadro: telaQuadro, lista: telaLista, vagas: telaVagas, dados: telaDados })[t]();
   }
   mostrar("hoje");
+  carregar();
+  // ao voltar para a aba, pega o que o outro aparelho gravou
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !enviando && !pendente && !dialogo.open) carregar(); });
 })();
 </script>
 </body>

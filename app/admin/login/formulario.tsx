@@ -3,11 +3,12 @@
 import { useActionState } from "react";
 import { acaoEntrar } from "./acoes";
 
-export function FormularioDeLogin() {
+export function FormularioDeLogin({ volta = "" }: { volta?: string }) {
     const [estado, enviar, enviando] = useActionState(acaoEntrar, { erro: null });
 
     return (
         <form action={enviar} className="space-y-5">
+            {volta && <input type="hidden" name="volta" value={volta} />}
             <div>
                 <label htmlFor="admin-senha" className="block text-sm font-semibold text-[var(--text-primary)] mb-2">
                     Senha
