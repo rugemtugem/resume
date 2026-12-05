@@ -24,7 +24,8 @@ export const ATS = {
                 "Liderança técnica no desenvolvimento de produtos digitais web, conectando design, tecnologia e negócio em ciclos ágeis.",
                 "Atuação do protótipo ao deploy, com React, TypeScript, Next.js, Tailwind CSS, WordPress, HubSpot e integrações com sistemas de pagamento.",
                 "Liderança do redesign do dashboard principal e implementação de design system unificado para os produtos.",
-                "Transformação de planilhas e fluxos operacionais em sistemas integrados ao CRM, com dados consolidados para análise e gestão.",
+                "Formulários e integrações que levaram cerca de 49 mil contatos ao HubSpot entre ago/2024 e dez/2026, 94% de tudo o que entrou no CRM, sem digitação manual.",
+                "Aplicativo de membros em produção desde jan/2026, com 296 sócios ativos, e painel de SLA que mede o tempo de primeira resposta do CS em 5,6 mil conversas de WhatsApp.",
                 "Criação de soluções de IA e automação para pré-vendas, vendas e customer success, incluindo diagnóstico, SLA de atendimento e onboarding.",
             ],
         },
@@ -92,6 +93,8 @@ export const ATS_SOLUCOES: typeof ATS = {
             ...ATS.experiencias["Sales Prime"],
             pontos: [
                 "Transformação de planilhas e fluxos operacionais em sistemas integrados ao CRM, com dados consolidados para análise e gestão.",
+                "Formulários e integrações que levaram cerca de 49 mil contatos ao HubSpot entre ago/2024 e dez/2026, 94% de tudo o que entrou no CRM, sem digitação manual.",
+                "Aplicativo de membros em produção desde jan/2026, com 296 sócios ativos, e painel de SLA que mede o tempo de primeira resposta do CS em 5,6 mil conversas de WhatsApp.",
                 "Criação de soluções de automação e IA para pré-vendas, vendas e customer success, incluindo diagnóstico, SLA de atendimento e onboarding.",
                 "Site em WordPress ligado a HubSpot, Pagar.me e Guru em um hub de integrações.",
                 "Liderança técnica no desenvolvimento de produtos digitais web, conectando design, tecnologia e negócio em ciclos ágeis.",
