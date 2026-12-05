@@ -8,7 +8,7 @@ export const ATS = {
     titulo: "Especialista em IA aplicada e automação | Integrações, produtos digitais e eficiência operacional",
     resumo: [
         "Profissional de tecnologia com experiência em desenvolvimento full-stack, automação e integração de sistemas. Construo soluções que conectam canais de venda, CRM, ERP e meios de pagamento, além de aplicações com IA generativa. Atuo do entendimento do processo ao deploy, combinando React, Next.js, TypeScript, n8n, APIs, webhooks e Docker.",
-        "Transformo planilhas e fluxos manuais em sistemas integrados e orientados por dados, na interseção entre negócio, produto, experiência do usuário e tecnologia. Busco posições de especialista em IA aplicada, automação, integração de sistemas ou desenvolvimento full-stack orientado a produto.",
+        "Transformo planilhas e fluxos manuais em sistemas integrados. Busco posições de especialista em IA aplicada, automação, integração de sistemas ou desenvolvimento full-stack orientado a produto.",
     ],
     competencias: [
         ["IA aplicada", "Claude Code, OpenAI Codex e GPT, Google Gemini, engenharia de prompt, geração de análises e planos de ação, agentes para desenvolvimento."],
@@ -21,11 +21,10 @@ export const ATS = {
         "Sales Prime": {
             cargo: "Promoções: Web Designer Sênior; Especialista em Tecnologia e IA",
             pontos: [
-                "Liderança técnica no desenvolvimento de produtos digitais web, conectando design, tecnologia e negócio em ciclos ágeis.",
-                "Atuação do protótipo ao deploy, com React, TypeScript, Next.js, Tailwind CSS, WordPress, HubSpot e integrações com sistemas de pagamento.",
-                "Liderança do redesign do dashboard principal e implementação de design system unificado para os produtos.",
+                "Liderança de um time de 4 pessoas no redesign do dashboard principal e no design system unificado dos produtos.",
                 "Formulários e integrações que levaram cerca de 49 mil contatos ao HubSpot entre ago/2024 e dez/2026, 94% de tudo o que entrou no CRM, sem digitação manual.",
                 "Aplicativo de membros em produção desde jan/2026, com 296 sócios ativos, e painel de SLA que mede o tempo de primeira resposta do CS em 5,6 mil conversas de WhatsApp.",
+                "Plataforma de cursos própria no lugar de uma ferramenta paga: no ar desde ago/2026, cerca de 340 alunos por mês de 110 a 120 empresas e 3,8 mil aulas concluídas.",
                 "Criação de soluções de IA e automação para pré-vendas, vendas e customer success, incluindo diagnóstico, SLA de atendimento e onboarding.",
             ],
         },
@@ -34,7 +33,6 @@ export const ATS = {
             local: "São Paulo, SP (atuação iniciada no Rio de Janeiro)",
             texto: "Desenvolvimento de sites, sistemas e integrações para empresas de varejo, moda, serviços e educação, além dos projetos internos Calcula Trabalhador e Calcula Imóveis. Atuação do diagnóstico do processo ao desenvolvimento, implantação e manutenção em produção.",
             pontos: [
-                "Construção de soluções sob medida, do desenho da tela ao servidor, com escopo combinado e demonstrações semanais.",
                 "Implementação de integrações entre WhatsApp, sistemas de gestão, CRM e meios de pagamento usando n8n, webhooks e OAuth2.",
                 "Desenvolvimento de aplicações com IA generativa para gerar diagnósticos, análises e planos de ação personalizados.",
                 "Gestão de infraestrutura com Linux, Docker, Dokploy, GitHub, DNS, e-mail e deploy contínuo.",
@@ -49,7 +47,6 @@ export const ATS = {
         "METAVERSO-LIVEPLANET": {
             pontos: [
                 "Evolução da experiência do usuário em sistemas digitais complexos, com interfaces responsivas e otimização de desempenho.",
-                "Integração entre design e código funcional, garantindo compatibilidade entre navegadores.",
             ],
         },
         Roupateca: {
@@ -79,7 +76,7 @@ export const ATS_SOLUCOES: typeof ATS = {
     titulo: "Especialista em Soluções, CRM e Automação | Integrações entre sistemas, RevOps e implantação",
     resumo: [
         "Profissional de tecnologia com experiência em automação de processos e integração entre sistemas. Conecto canais de venda, CRM (HubSpot), ERP (Bling), WhatsApp e meios de pagamento para que o dado entre uma vez e chegue a todas as áreas. Atuo do levantamento do processo à implantação e à manutenção, com n8n, APIs, webhooks, OAuth2 e desenvolvimento próprio quando a ferramenta pronta não basta.",
-        "Trabalho junto de pré-vendas, vendas e customer success, traduzindo a necessidade do negócio em fluxo, campo e integração. Busco posições de Solutions Engineer, Solutions Consultant, CRM e Automação, RevOps ou integração de sistemas.",
+        "Trabalho junto de pré-vendas, vendas e CS. Busco posições de Solutions Engineer, Solutions Consultant, CRM e Automação, RevOps ou integração de sistemas.",
     ],
     competencias: [
         ["Automação e integrações", "n8n, APIs REST, webhooks, OAuth2, HubSpot, Bling, WhatsApp, Pagar.me, Guru, Instagram API, LinkedIn API."],
@@ -92,13 +89,13 @@ export const ATS_SOLUCOES: typeof ATS = {
         "Sales Prime": {
             ...ATS.experiencias["Sales Prime"],
             pontos: [
-                "Transformação de planilhas e fluxos operacionais em sistemas integrados ao CRM, com dados consolidados para análise e gestão.",
                 "Formulários e integrações que levaram cerca de 49 mil contatos ao HubSpot entre ago/2024 e dez/2026, 94% de tudo o que entrou no CRM, sem digitação manual.",
                 "Aplicativo de membros em produção desde jan/2026, com 296 sócios ativos, e painel de SLA que mede o tempo de primeira resposta do CS em 5,6 mil conversas de WhatsApp.",
+                "Central de CS que reúne 346 clientes com situação do HubSpot, gestor, onboarding e score, usada pelo time de customer success.",
+                "Plataforma de cursos própria no lugar de uma ferramenta paga: no ar desde ago/2026, cerca de 340 alunos por mês de 110 a 120 empresas e 3,8 mil aulas concluídas.",
                 "Criação de soluções de automação e IA para pré-vendas, vendas e customer success, incluindo diagnóstico, SLA de atendimento e onboarding.",
                 "Site em WordPress ligado a HubSpot, Pagar.me e Guru em um hub de integrações.",
-                "Liderança técnica no desenvolvimento de produtos digitais web, conectando design, tecnologia e negócio em ciclos ágeis.",
-                "Liderança do redesign do dashboard principal e implementação de design system unificado para os produtos.",
+                "Liderança de um time de 4 pessoas no redesign do dashboard principal e no design system unificado dos produtos.",
             ],
         },
         Rugemtugem: {
