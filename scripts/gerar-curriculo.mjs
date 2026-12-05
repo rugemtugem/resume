@@ -1,7 +1,8 @@
 // Gera o currículo em PDF a partir dos mesmos dados da página /resume.
 // Uso: node scripts/gerar-curriculo.mjs          versão do site, grava em public/curriculo/
-//      node scripts/gerar-curriculo.mjs --ats    versão para candidaturas (ATS), grava em ../curriculo/
-//                                                ou no caminho passado depois de --ats. Precisa do Google Chrome.
+//      node scripts/gerar-curriculo.mjs --ats              versão para candidaturas (ATS), narrativa de IA aplicada
+//      node scripts/gerar-curriculo.mjs --ats solucoes     narrativa de soluções, CRM e RevOps
+//      As versões ATS gravam em ../curriculo/, ou no caminho .pdf passado no fim. Precisa do Google Chrome.
 // Mudou o texto em data/translations.ts ou data/resume-data.ts? Rode de novo e suba o PDF junto.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -10,7 +11,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { about, personalInfo, skills } from "../data/resume-data.ts";
 import { translations } from "../data/translations.ts";
-import { ATS } from "../data/curriculo-ats.ts";
+import { ATS as ATS_IA, ATS_SOLUCOES } from "../data/curriculo-ats.ts";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const t = translations.pt;
@@ -122,7 +123,7 @@ if (!existsSync(CHROME)) {
 
 // Versão ATS: uma coluna, títulos em texto, nada que o leitor de currículo tenha de adivinhar.
 // Nome, contatos, empresas, períodos, formação e projetos saem dos mesmos dados da página /resume.
-function htmlAts() {
+function htmlAts(ATS) {
     const exps = ATS.ordem.map((nome) => {
         const e = t.experience.items.find((x) => x.company === nome);
         if (!e) throw new Error(`Experiência sem dados no site: ${nome}`);
@@ -210,7 +211,10 @@ function imprimir(conteudo, pdf) {
 
 const ats = process.argv.indexOf("--ats");
 if (ats >= 0) {
-    imprimir(htmlAts(), process.argv[ats + 1] ?? join(RAIZ, "..", "curriculo", "Fabio-Rugemtugem-Curriculo-ATS.pdf"));
+    const solucoes = process.argv.includes("solucoes");
+    const caminho = process.argv.slice(ats + 1).find((a) => a.endsWith(".pdf"));
+    const nome = solucoes ? "Fabio-Rugemtugem-Curriculo-ATS-Solucoes.pdf" : "Fabio-Rugemtugem-Curriculo-ATS.pdf";
+    imprimir(htmlAts(solucoes ? ATS_SOLUCOES : ATS_IA), caminho ?? join(RAIZ, "..", "curriculo", nome));
 } else {
     imprimir(html, join(RAIZ, "public", "curriculo", "Fabio-Rugemtugem-Curriculo.pdf"));
 }

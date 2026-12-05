@@ -67,3 +67,46 @@ export const ATS = {
         "UX/UI: Fundamentos de Interface": "curso técnico integrado",
     } as Record<string, string>,
 };
+
+/**
+ * Segunda narrativa, para o teste de 14 dias do plano de recolocação: soluções, CRM, automação e RevOps.
+ * Mesmos fatos da versão de IA; muda o título, o resumo, a ordem das competências, dos pontos e dos projetos.
+ * Gerar: node scripts/gerar-curriculo.mjs --ats solucoes
+ */
+export const ATS_SOLUCOES: typeof ATS = {
+    ...ATS,
+    titulo: "Especialista em Soluções, CRM e Automação | Integrações entre sistemas, RevOps e implantação",
+    resumo: [
+        "Profissional de tecnologia com experiência em automação de processos e integração entre sistemas. Conecto canais de venda, CRM (HubSpot), ERP (Bling), WhatsApp e meios de pagamento para que o dado entre uma vez e chegue a todas as áreas. Atuo do levantamento do processo à implantação e à manutenção, com n8n, APIs, webhooks, OAuth2 e desenvolvimento próprio quando a ferramenta pronta não basta.",
+        "Trabalho junto de pré-vendas, vendas e customer success, traduzindo a necessidade do negócio em fluxo, campo e integração. Busco posições de Solutions Engineer, Solutions Consultant, CRM e Automação, RevOps ou integração de sistemas.",
+    ],
+    competencias: [
+        ["Automação e integrações", "n8n, APIs REST, webhooks, OAuth2, HubSpot, Bling, WhatsApp, Pagar.me, Guru, Instagram API, LinkedIn API."],
+        ["CRM e operação comercial", "HubSpot (CRM e integrações), funil de vendas, SLA de atendimento, onboarding de clientes, dados consolidados para gestão."],
+        ["IA aplicada", "Claude, Google Gemini, OpenAI GPT, engenharia de prompt, geração de análises e planos de ação."],
+        ["Desenvolvimento e infraestrutura", "TypeScript, JavaScript, Node.js, React, Next.js, PHP, WordPress, PostgreSQL, MySQL, SQLite, Docker, Linux, GitHub, deploy contínuo."],
+    ],
+    experiencias: {
+        ...ATS.experiencias,
+        "Sales Prime": {
+            ...ATS.experiencias["Sales Prime"],
+            pontos: [
+                "Transformação de planilhas e fluxos operacionais em sistemas integrados ao CRM, com dados consolidados para análise e gestão.",
+                "Criação de soluções de automação e IA para pré-vendas, vendas e customer success, incluindo diagnóstico, SLA de atendimento e onboarding.",
+                "Site em WordPress ligado a HubSpot, Pagar.me e Guru em um hub de integrações.",
+                "Liderança técnica no desenvolvimento de produtos digitais web, conectando design, tecnologia e negócio em ciclos ágeis.",
+                "Liderança do redesign do dashboard principal e implementação de design system unificado para os produtos.",
+            ],
+        },
+        Rugemtugem: {
+            ...ATS.experiencias.Rugemtugem,
+            pontos: [
+                "Implementação de integrações entre WhatsApp, sistemas de gestão, CRM e meios de pagamento usando n8n, webhooks e OAuth2.",
+                "Levantamento do processo antes da ferramenta, com escopo combinado e demonstrações semanais.",
+                "Desenvolvimento de aplicações com IA generativa para gerar diagnósticos, análises e planos de ação personalizados.",
+                "Gestão de infraestrutura com Linux, Docker, Dokploy, GitHub, DNS, e-mail e deploy contínuo.",
+            ],
+        },
+    },
+    projetos: ["S&S Comércio", "Sales Prime", "Prosperus Club", "Campanha 21 Dias", "rugemtugem.dev"],
+};
