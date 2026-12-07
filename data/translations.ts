@@ -1,7 +1,7 @@
 export interface ProjectDeliverable {
     title: string;
     desc: string;
-    impact: string;
+    impact?: string;
 }
 
 export interface ProjectMetric {
@@ -96,10 +96,10 @@ export const translations = {
         contact: {
             title: "Vamos conversar sobre a sua operação?",
             subtitle: "Vamos construir algo juntos",
-            description: "Conte como o processo funciona hoje. Eu respondo dizendo o que dá para ligar e por onde começar.",
+            description: "Conte como o processo funciona hoje. Eu respondo dizendo o que dá para ligar e por onde começar. Atendo poucos projetos por vez, fora do horário comercial. Se não couber agora, eu aviso na primeira resposta.",
             options: {
                 consultation: { title: "Diagnóstico de 30 minutos", desc: "Gratuito. Você conta o processo e eu digo o que dá para ligar." },
-                proposal: { title: "Proposta fechada", desc: "Escopo, prazo e valor em 3 a 5 dias úteis." },
+                proposal: { title: "Proposta fechada", desc: "Escopo, prazo e valor por escrito, antes de começar." },
                 chat: { title: "Conversa no WhatsApp", desc: "Para tirar uma dúvida rápida antes de marcar o diagnóstico." },
             },
             name: "Nome",
@@ -122,7 +122,7 @@ export const translations = {
             description: "Do primeiro contato ao sistema no ar, você sabe o que esperar em cada etapa.",
             cta: {
                 title: "Pronto para Começar?",
-                description: "Agende um diagnóstico gratuito de 30 minutos. Você sai sabendo o que dá para ligar.",
+                description: "Agende um diagnóstico gratuito de 30 minutos. Você sai sabendo o que dá para ligar. Atendo poucos projetos por vez, fora do horário comercial. Se não couber agora, eu aviso na primeira resposta.",
                 primary: "Agendar Diagnóstico Gratuito",
                 secondary: "Ver os casos"
             },
@@ -139,7 +139,7 @@ export const translations = {
                     number: "02",
                     title: "Proposta Técnica + Comercial",
                     description: "Proposta com escopo, cronograma e valor fechados",
-                    duration: "3-5 dias úteis",
+                    duration: "Prazo combinado no diagnóstico",
                     deliverable: "Documento técnico + Planilha de custos",
                     iconName: "CheckCircle"
                 },
@@ -205,16 +205,13 @@ export const translations = {
                     client: "Sales Prime",
                     industry: "EdTech",
                     challenge: "Publicar conteúdo e captar leads sem aumentar o custo da operação.",
-                    solution: "Arquitetura WordPress com 5 sistemas integrados: Vagas, Blog, Hub de Integrações e LPs de alta conversão.",
+                    solution: "Arquitetura WordPress com vagas, blog, hub de integrações e páginas de captação.",
                     logo: "/images/projects/sales-prime-logo.png",
                     deliverables: [
-                        { title: "Sistema de Vagas", desc: "Gestão e publicação automatizada", impact: "70% redução no tempo operacional" },
+                        { title: "Sistema de Vagas", desc: "Gestão e publicação automatizada" },
                         { title: "Hub de Integrações", desc: "HubSpot + Pagarme + Guru", impact: "Pipeline de vendas unificado" }
                     ],
-                    metrics: [
-                        { label: "+156% growth", value: "em leads qualificados" },
-                        { label: "R$ 2M+", value: "em receita gerada" },
-                    ],
+                    metrics: [],
                     tags: ["WordPress", "PHP", "HubSpot", "Pagarme"]
                 },
                 {
@@ -227,26 +224,20 @@ export const translations = {
                         { title: "Diagnóstico em 4 módulos", desc: "Roteiro guiado para o mentor", impact: "Plano de ação gerado por IA" },
                         { title: "Painel administrativo", desc: "Acompanhamento em tempo real", impact: "Login integrado ao HubSpot" }
                     ],
-                    metrics: [
-                        { label: "95% redução", value: "tempo de análise" },
-                        { label: "NPS 85", value: "satisfação altíssima" },
-                    ],
+                    metrics: [],
                     tags: ["React", "TypeScript", "Google Gemini", "Tailwind"]
                 },
                 {
                     client: "Campanha 21 Dias",
                     industry: "Social Impact",
-                    challenge: "Gerenciar evento nacional com centenas de inscrições e automação de certificados sob LGPD.",
+                    challenge: "Receber as inscrições de uma campanha nacional e emitir os certificados, com cuidado com os dados dos inscritos (LGPD).",
                     solution: "Plugin WordPress sob medida, com geração automática de PDFs e cuidado com os dados dos inscritos.",
                     logo: "/images/projects/campanha-21-dias-logo.webp",
                     deliverables: [
-                        { title: "Sistema de Inscrições", desc: "Formulários inteligentes com validação", impact: "Erro zero em 500+ registros" },
-                        { title: "Automação de Certificados", desc: "Geração dinâmica de PDF", impact: "Economia de 100+ horas manuais" }
+                        { title: "Sistema de Inscrições", desc: "Formulários com validação e aprovação no painel" },
+                        { title: "Automação de Certificados", desc: "Certificado em PDF gerado para cada participante" }
                     ],
-                    metrics: [
-                        { label: "500+", value: "inscrições gerenciadas" },
-                        { label: "100%", value: "conforme LGPD" },
-                    ],
+                    metrics: [],
                     tags: ["PHP", "WordPress", "TCPDF", "MySQL"]
                 },
                 {
@@ -256,12 +247,9 @@ export const translations = {
                     solution: "Integração automatizada nos dois sentidos entre a Suri (WhatsApp) e o Bling (sistema de gestão), em Node.js com webhooks e migração para n8n.",
                     logo: "/images/projects/ses.png",
                     deliverables: [
-                        { title: "Integração Suri+Bling", desc: "Sincronização via Webhooks", impact: "100% automação de pedidos" }
+                        { title: "Integração Suri+Bling", desc: "Sincronização via webhooks", impact: "O pedido fechado no WhatsApp entra sozinho no Bling" }
                     ],
-                    metrics: [
-                        { label: "5 segundos", value: "sincronização média" },
-                        { label: "0.5% erro", value: "taxa de falha mínima" },
-                    ],
+                    metrics: [],
                     tags: ["Node.js", "Bling API", "Webhooks", "n8n"]
                 },
                 {
@@ -390,15 +378,15 @@ export const translations = {
             items: [
                 {
                     id: "exp-1",
-                    company: "Sales Prime",
-                    role: "Especialista em Tecnologia e IA | Desenvolvimento Front-end e UX",
+                    company: "Sales Prime (Prosperus Club desde jan/2026)",
+                    role: "Especialista em Tecnologia e IA (desde jan/2026); antes Web Designer Sênior. Contrato PJ",
                     period: "Ago/2024 a Dez/2026",
                     duration: "2 anos e 5 meses",
                     location: "São Paulo, SP",
                     description: [
                         "Liderança técnica no desenvolvimento de produtos digitais web",
                         "Site em WordPress com vagas, blog e páginas de captação, ligado a HubSpot, Pagar.me e Guru em um hub de integrações",
-                        "Atuação entre design, tecnologia e negócio, do protótipo à publicação",
+                        "Sistema de diagnóstico com IA para mentores, com análise e plano de ação gerados por IA e acesso pelo cadastro do HubSpot",
                         "Trabalho em ciclos ágeis (sprints, dailies, plannings, reviews)",
                         "Gestão de equipe multidisciplinar e alinhamento técnico",
                     ],
@@ -494,8 +482,9 @@ export const translations = {
                     description: [
                         "Sistemas e sites sob medida para empresas, do desenho da tela ao servidor em produção",
                         "Integrações entre WhatsApp, sistema de gestão, CRM e meios de pagamento, com n8n, webhooks e OAuth2",
-                        "Soluções em IA aplicadas à operação, com análise e plano de ação gerados por IA",
-                        "Projetos como freelancer: Prosperus Club (diagnóstico com IA para mentores), S&S Comércio (pedido do WhatsApp direto no Bling) e Campanha 21 Dias (inscrições e certificados automáticos)",
+                        "Desde dez/2026 sem operação diária: atuo só como consultor, fora do horário de trabalho",
+                        "Soluções em IA aplicadas à operação",
+                        "Projetos como freelancer: S&S Comércio (pedido do WhatsApp direto no Bling) e Campanha 21 Dias (inscrições e certificados automáticos)",
                         "Projetos internos: Calcula Trabalhador e Calcula Imóveis; produto próprio: Parô",
                         "Painel próprio de publicação: agenda o blog e publica no Instagram e no LinkedIn pelas APIs oficiais, com métricas do Google Analytics 4 e do Search Console",
                         "Infraestrutura: servidor Linux com Docker e Dokploy, deploy contínuo pelo GitHub, DNS e e-mail",
@@ -595,7 +584,7 @@ export const translations = {
                     name: "Prosperus Club: diagnóstico com IA para mentores",
                     tools: ["React 19","TypeScript","Tailwind CSS","Express.js","SQLite","Google Gemini","HubSpot"],
                     description: "Sistema de diagnóstico em 4 módulos, feito para mentores e para quem dá mentoria. A análise e o plano de ação são gerados por IA, o acesso usa o cadastro do HubSpot e há um painel administrativo.",
-                    myRole: "Freelancer: desenvolvimento full-stack e integração de IA",
+                    myRole: "Feito na Sales Prime/Prosperus Club, dentro do contrato PJ: desenvolvimento full-stack e integração de IA",
                 },
                 {
                     name: "Sales Prime: site ligado ao CRM e ao pagamento",

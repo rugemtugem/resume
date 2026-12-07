@@ -77,3 +77,12 @@ test("produção: outro servidor é ignorado, e a imagem só é enviada para end
   assert.equal(enderecoDeEnvioAceito("http://localhost:4010/linkedin/upload/1", true), true);
   assert.equal(enderecoDeEnvioAceito("https://www.linkedin.com/x", true), false, "no modo de teste só vale a API falsa");
 });
+
+test("cards do LinkedIn: sai o card do convite do fim, o resto fica igual", async () => {
+  const { roteiroDoLinkedin } = await import("../lib/linkedin/regras.ts");
+  const capa = { tipo: "capa", titulo: "A" }, pontos = { tipo: "pontos", titulo: "B" }, cta = { tipo: "cta", titulo: "C" };
+  const base = { tema: "t", categoria: "", agendar: "", link: "", legenda: "", linkedin: "x", reels: "" };
+  assert.deepEqual(roteiroDoLinkedin({ ...base, slides: [capa, pontos, cta] }).slides, [capa, pontos]);
+  assert.deepEqual(roteiroDoLinkedin({ ...base, slides: [capa, pontos] }).slides, [capa, pontos], "sem convite, nada muda");
+  assert.deepEqual(roteiroDoLinkedin({ ...base, slides: [cta] }).slides, [cta], "nunca fica sem página");
+});

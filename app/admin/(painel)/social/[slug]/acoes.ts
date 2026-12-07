@@ -10,7 +10,7 @@ import { todosOsPosts } from "@/lib/blog";
 import { agendarPost, cancelarCarrosseisDoSlug, cancelarReelsDoSlug } from "@/lib/instagram/fila";
 import { caminhoDaMidia, salvarDocumento, salvarImagem } from "@/lib/instagram/midia";
 import { agendarNoLinkedin, cancelarLinkedinDoSlug } from "@/lib/linkedin/fila";
-import { comLink } from "@/lib/linkedin/regras";
+import { comLink, roteiroDoLinkedin } from "@/lib/linkedin/regras";
 import { roteiroPorSlug } from "@/lib/social";
 import { pdfDeImagens } from "@/lib/social/pdf";
 import { imagemDoSlide } from "@/lib/social/slide";
@@ -58,9 +58,10 @@ export async function acaoAprovarTudo(_anterior: Retorno, dados: FormData): Prom
             const caminho = arquivo.roteiro.link || (post ? `/blog/${slug}` : "/");
             trocadosNoLinkedin = cancelarLinkedinDoSlug(slug);
             // O LinkedIn recebe cards próprios, juntos em um PDF: ele mostra como carrossel, uma página inteira por vez.
+            const cards = roteiroDoLinkedin(arquivo.roteiro);
             const paginas = [];
-            for (let i = 0; i < arquivo.roteiro.slides.length; i++) {
-                const png = Buffer.from(await imagemDoSlide(arquivo.roteiro, i, "linkedin").arrayBuffer());
+            for (let i = 0; i < cards.slides.length; i++) {
+                const png = Buffer.from(await imagemDoSlide(cards, i, "linkedin").arrayBuffer());
                 paginas.push({ jpeg: await sharp(png).flatten({ background: "#1a202c" }).jpeg({ quality: 90, progressive: false }).toBuffer(), largura: 1080, altura: 1350 });
             }
             const documento = salvarDocumento(pdfDeImagens(paginas, arquivo.roteiro.tema), `${slug.slice(0, 30)}-linkedin`);

@@ -72,7 +72,7 @@ export function servicoPorSlug(slug: string): Servico | undefined {
 
 export const PROCESSO = [
     "Diagnóstico gratuito de 30 minutos.",
-    "Proposta em 3 a 5 dias úteis.",
+    "Proposta por escrito, com escopo, prazo e valor.",
     "Entregas semanais com demonstração.",
     "Lançamento e treinamento.",
     "Suporte e evolução.",

@@ -10,7 +10,7 @@ import { TRILHAS } from "@/lib/reels/motor.js";
 import { duracaoDoReels } from "@/lib/reels/regras";
 import { Reels } from "./reels";
 import { contaDoLinkedin, linkedinDoSlug } from "@/lib/linkedin/fila";
-import { comLink } from "@/lib/linkedin/regras";
+import { comLink, roteiroDoLinkedin } from "@/lib/linkedin/regras";
 import { postsPublicados } from "@/lib/blog";
 import { cliquesDoStory, linkDoStory, roteiroPorSlug } from "@/lib/social";
 import { destinoDoStory } from "@/lib/social/story";
@@ -233,10 +233,10 @@ export async function PainelDoRoteiro({ slug, embutido = false }: { slug: string
                             </p>
                             <div className="mt-3 border-y border-[var(--border-color)] bg-[var(--bg-secondary)]">
                                 <p className="px-4 py-2 text-xs font-semibold">
-                                    {roteiro.tema} · {roteiro.slides.length} páginas
+                                    {roteiro.tema} · {roteiroDoLinkedin(roteiro).slides.length} páginas
                                 </p>
                                 <ol className="flex gap-2 overflow-x-auto px-4 pb-4 snap-x" aria-label="Páginas do documento">
-                                    {roteiro.slides.map((slide, i) => (
+                                    {roteiroDoLinkedin(roteiro).slides.map((slide, i) => (
                                         <li key={i} className="shrink-0 w-[78%] snap-start">
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
                                             <img src={`/admin/social/${slug}/${i + 1}?rede=linkedin`} alt={`Página ${i + 1}: ${slide.titulo.replace(/[[\]]/g, "")}`} width={1080} height={1350} loading="lazy" className="w-full h-auto block rounded-lg border border-[var(--border-color)]" />
@@ -247,7 +247,7 @@ export async function PainelDoRoteiro({ slug, embutido = false }: { slug: string
                             <p className="px-4 py-3 text-xs text-[var(--text-secondary)]">Gostei · Comentar · Compartilhar</p>
                         </div>
                         <ul className="text-xs text-[var(--text-secondary)] mt-3 space-y-1">
-                            <li>Os cards do LinkedIn têm o mesmo conteúdo dos slides do Instagram, sem o “arraste para o lado” e sem o “link na bio”. Role a faixa para ver todas as páginas.</li>
+                            <li>Os cards do LinkedIn têm o mesmo conteúdo dos slides do Instagram, sem o “arraste para o lado” e sem o card do convite: no perfil pessoal só vai conhecimento. Role a faixa para ver todas as páginas.</li>
                             <li>O trecho em cor normal é o que aparece no feed antes do “ver mais”. O resto, em cinza, só aparece para quem abre o post.</li>
                             <li>{textoDoLinkedin.length} de 3.000 caracteres.</li>
                         </ul>

@@ -1,6 +1,7 @@
 import { adminLogado } from "@/lib/admin/sessao";
 import { roteiroPorSlug } from "@/lib/social";
 import { imagemDoSlide } from "@/lib/social/slide";
+import { roteiroDoLinkedin } from "@/lib/linkedin/regras";
 
 export const dynamic = "force-dynamic";
 
@@ -10,9 +11,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
     const { slug, n } = await params;
     const arquivo = roteiroPorSlug(slug);
     const indice = Number(n) - 1;
-    if (!arquivo || !Number.isInteger(indice) || indice < 0 || indice >= arquivo.roteiro.slides.length) return new Response("Slide não encontrado", { status: 404 });
-
+    if (!arquivo) return new Response("Slide não encontrado", { status: 404 });
     const rede = new URL(request.url).searchParams.get("rede") === "linkedin" ? "linkedin" : "instagram";
-    const imagem = imagemDoSlide(arquivo.roteiro, indice, rede);
+    // No LinkedIn a prévia segue o PDF que vai ao ar, sem o card do convite.
+    const roteiro = rede === "linkedin" ? roteiroDoLinkedin(arquivo.roteiro) : arquivo.roteiro;
+    if (!Number.isInteger(indice) || indice < 0 || indice >= roteiro.slides.length) return new Response("Slide não encontrado", { status: 404 });
+
+    const imagem = imagemDoSlide(roteiro, indice, rede);
     return new Response(await imagem.arrayBuffer(), { headers: { "Content-Type": "image/png", "Cache-Control": "no-store" } });
 }

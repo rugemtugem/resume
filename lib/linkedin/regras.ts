@@ -6,6 +6,17 @@
 /** Versão da API enviada no cabeçalho LinkedIn-Version. Cada versão vale por pelo menos um ano. */
 export const VERSAO_DA_API = "202611";
 
+import type { Roteiro } from "@/lib/social/roteiro";
+
+/**
+ * Cards do LinkedIn: os mesmos slides do Instagram, sem o card do convite no fim.
+ * Durante a recolocação o perfil pessoal só leva conhecimento; o convite fica no blog e no Instagram.
+ */
+export function roteiroDoLinkedin(roteiro: Roteiro): Roteiro {
+    const slides = roteiro.slides.length > 1 && roteiro.slides[roteiro.slides.length - 1].tipo === "cta" ? roteiro.slides.slice(0, -1) : roteiro.slides;
+    return { ...roteiro, slides };
+}
+
 const TRAVESSOES = [String.fromCharCode(0x2014), String.fromCharCode(0x2013)];
 
 /**

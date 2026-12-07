@@ -126,7 +126,7 @@ export function ProjectsCases() {
                           <div>
                             <span className="font-bold text-[var(--text-primary)]">{item.title}:</span>{" "}
                             <span className="text-[var(--text-secondary)]">{item.desc}</span>
-                            <div className="text-[var(--primary-color)] font-medium mt-1">→ {item.impact}</div>
+                            {item.impact && <div className="text-[var(--primary-color)] font-medium mt-1">→ {item.impact}</div>}
                           </div>
                         </div>
                       ))}
@@ -134,8 +134,8 @@ export function ProjectsCases() {
                   </div>
                 )}
 
-                {/* Results Grid */}
-                <div className="grid grid-cols-2 gap-4 mb-8">
+                {/* Números só entram com fonte; sem eles, a grade some. */}
+                {caso.metrics.length > 0 && <div className="grid grid-cols-2 gap-4 mb-8">
                   {caso.metrics.map((result, i) => (
                     <div key={i} className="p-4 rounded-xl bg-[var(--bg-primary)] 
                                             border border-[var(--border-color)] group/metric hover:border-[var(--primary-color)] transition-colors">
@@ -148,7 +148,7 @@ export function ProjectsCases() {
                       </div>
                     </div>
                   ))}
-                </div>
+                </div>}
 
                 {/* Project Testimonial - New Section */}
                 {caso.testimonial && (

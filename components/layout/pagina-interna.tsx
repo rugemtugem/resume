@@ -196,6 +196,10 @@ export function ChamadaDiagnostico({ local }: { local: string }) {
                         Você conta como o processo funciona hoje. Eu digo o que dá para ligar, o que não vale a pena e
                         por onde começar.
                     </p>
+                    {/* Só o Fábio atende, e fora do horário de trabalho: o site não promete agenda que ele não tem. */}
+                    <p className="text-sm text-[var(--text-secondary)] -mt-4 mb-8 max-w-2xl mx-auto">
+                        Atendo poucos projetos por vez, fora do horário comercial. Se não couber agora, eu aviso na primeira resposta.
+                    </p>
                     <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                         <a
                             href={WHATSAPP}

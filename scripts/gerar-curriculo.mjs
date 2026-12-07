@@ -125,7 +125,8 @@ if (!existsSync(CHROME)) {
 // Nome, contatos, empresas, períodos, formação e projetos saem dos mesmos dados da página /resume.
 function htmlAts(ATS) {
     const exps = ATS.ordem.map((nome) => {
-        const e = t.experience.items.find((x) => x.company === nome);
+        // A chave do ATS é o nome sem o parêntese ("Sales Prime (Prosperus Club...)" vira "Sales Prime").
+        const e = t.experience.items.find((x) => x.company.split(" (")[0] === nome);
         if (!e) throw new Error(`Experiência sem dados no site: ${nome}`);
         const a = ATS.experiencias[nome];
         if (!a) throw new Error(`Experiência sem pontos no ATS: ${nome}`);

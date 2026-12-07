@@ -18,8 +18,8 @@ export const about = {
 
 export const experiences = [
     {
-        company: "Sales Prime",
-        role: "Especialista em Tecnologia e IA | Desenvolvimento Front-end e UX",
+        company: "Sales Prime (Prosperus Club desde jan/2026)",
+        role: "Especialista em Tecnologia e IA (desde jan/2026); antes Web Designer Sênior. Contrato PJ",
         period: "Ago/2024 a Dez/2026",
         location: "São Paulo, SP",
         responsibilities: [
