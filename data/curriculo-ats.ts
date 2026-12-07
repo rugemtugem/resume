@@ -19,19 +19,21 @@ export const ATS = {
     /** Pontos por empresa. A chave é o campo company da experiência no site. */
     experiencias: {
         "Sales Prime": {
-            cargo: "Web Designer Sênior; promovido a Especialista em Tecnologia e IA em jan/2026",
+            empresa: "Sales Prime (Prosperus Club desde jan/2026)",
+            cargo: "Web Designer Sênior; promovido a Especialista em Tecnologia e IA em jan/2026 (PJ)",
             pontos: [
                 "Liderança de um time de 4 pessoas no redesign do dashboard principal e no design system unificado dos produtos.",
                 "Formulários e integrações que levaram cerca de 49 mil contatos ao HubSpot entre ago/2024 e dez/2026, 94% de tudo o que entrou no CRM, sem digitação manual.",
                 "Aplicativo de membros em produção desde jan/2026, com 296 sócios ativos, e painel de SLA que mede o tempo de primeira resposta do CS em 5,6 mil conversas de WhatsApp.",
                 "Plataforma de cursos própria no lugar de uma ferramenta paga: no ar desde ago/2026, cerca de 340 alunos por mês de 110 a 120 empresas e 3,8 mil aulas concluídas.",
+                "Sistema de diagnóstico com IA para mentores, com análise e plano de ação gerados por IA e acesso pelo cadastro do HubSpot.",
                 "Criação de soluções de IA e automação para pré-vendas, vendas e customer success, incluindo diagnóstico, SLA de atendimento e onboarding.",
             ],
         },
         Rugemtugem: {
             cargo: "Consultoria e desenvolvimento de soluções digitais",
             local: "São Paulo, SP (atuação iniciada no Rio de Janeiro)",
-            texto: "Desenvolvimento de sites, sistemas e integrações para empresas de varejo, moda, serviços e educação, além dos projetos internos Calcula Trabalhador e Calcula Imóveis. Atuação do diagnóstico do processo ao desenvolvimento, implantação e manutenção em produção.",
+            texto: "Desenvolvimento de sites, sistemas e integrações para empresas de varejo, moda, serviços e educação, além dos projetos internos Calcula Trabalhador e Calcula Imóveis. Desde dez/2026 sem operação diária: atuo só como consultor, fora do horário de trabalho.",
             pontos: [
                 "Implementação de integrações entre WhatsApp, sistemas de gestão, CRM e meios de pagamento usando n8n, webhooks e OAuth2.",
                 "Desenvolvimento de aplicações com IA generativa para gerar diagnósticos, análises e planos de ação personalizados.",
@@ -52,11 +54,11 @@ export const ATS = {
         Roupateca: {
             pontos: ["Desenvolvimento de plataforma de e-commerce e simplificação de fluxos complexos para o usuário final."],
         },
-    } as Record<string, { cargo?: string; local?: string; texto?: string; pontos: string[] }>,
+    } as Record<string, { empresa?: string; cargo?: string; local?: string; texto?: string; pontos: string[] }>,
     /** Ordem das empresas no currículo ATS (a mais recente e mais relevante primeiro). */
     ordem: ["Sales Prime", "Rugemtugem", "Tecsa® Group", "METAVERSO-LIVEPLANET", "Roupateca"],
     /** Projetos do site que entram, pelo começo do nome. */
-    projetos: ["Prosperus Club", "S&S Comércio", "rugemtugem.dev", "Calcula Trabalhador", "Parô"],
+    projetos: ["S&S Comércio", "rugemtugem.dev", "Calcula Trabalhador", "Parô"],
     /** Tipo de cada curso, pelo nome no site. */
     tipoDoCurso: {
         "Análise e Desenvolvimento de Sistemas": "graduação tecnológica",
@@ -93,6 +95,7 @@ export const ATS_SOLUCOES: typeof ATS = {
                 "Aplicativo de membros em produção desde jan/2026, com 296 sócios ativos, e painel de SLA que mede o tempo de primeira resposta do CS em 5,6 mil conversas de WhatsApp.",
                 "Central de CS que reúne 346 clientes com situação do HubSpot, gestor, onboarding e score, usada pelo time de customer success.",
                 "Plataforma de cursos própria no lugar de uma ferramenta paga: no ar desde ago/2026, cerca de 340 alunos por mês de 110 a 120 empresas e 3,8 mil aulas concluídas.",
+                "Sistema de diagnóstico com IA para mentores, com análise e plano de ação gerados por IA e acesso pelo cadastro do HubSpot.",
                 "Criação de soluções de automação e IA para pré-vendas, vendas e customer success, incluindo diagnóstico, SLA de atendimento e onboarding.",
                 "Site em WordPress ligado a HubSpot, Pagar.me e Guru em um hub de integrações.",
                 "Liderança de um time de 4 pessoas no redesign do dashboard principal e no design system unificado dos produtos.",
@@ -108,5 +111,5 @@ export const ATS_SOLUCOES: typeof ATS = {
             ],
         },
     },
-    projetos: ["S&S Comércio", "Sales Prime", "Prosperus Club", "Campanha 21 Dias", "rugemtugem.dev"],
+    projetos: ["S&S Comércio", "Campanha 21 Dias", "rugemtugem.dev"],
 };

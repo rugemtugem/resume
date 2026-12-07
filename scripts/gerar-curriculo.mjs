@@ -130,7 +130,7 @@ function htmlAts(ATS) {
         const a = ATS.experiencias[nome];
         if (!a) throw new Error(`Experiência sem pontos no ATS: ${nome}`);
         return `<div class="item">
-  <div class="linha"><b>${esc(e.company)}</b><span>${esc(e.period)}</span></div>
+  <div class="linha"><b>${esc(a.empresa ?? e.company)}</b><span>${esc(e.period)}</span></div>
   <p class="papel">${esc(a.cargo ?? e.role)} · ${esc(a.local ?? e.location)}</p>
   ${a.texto ? `<p>${esc(a.texto)}</p>` : ""}
   <ul class="pontos">${a.pontos.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
