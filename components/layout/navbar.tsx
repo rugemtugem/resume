@@ -12,9 +12,10 @@ import { NavbarActions } from "./navbar-actions";
 import { useLanguage } from "@/contexts/language-provider";
 import { usePageMode } from "@/contexts/page-mode-provider";
 import { translations } from "@/data/translations";
+import { linkWhatsApp } from "@/lib/contato";
 
 const WHATSAPP_DIAGNOSTICO =
-  "https://wa.me/5511986514401?text=" + encodeURIComponent("Oi, Fábio! Quero agendar o diagnóstico gratuito de 30 minutos.");
+  linkWhatsApp("Oi, Fábio! Quero agendar o diagnóstico gratuito de 30 minutos.");
 
 const SECTION_IDS = ["inicio", "sobre", "experiencia", "habilidades", "projetos", "educacao", "contato"];
 

@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import Script from "next/script";
 import { AnalyticsLoader } from "@/components/analytics-loader";
 import { CookieBanner } from "@/components/cookie-banner";
+import { MetaPixelLoader } from "@/components/meta-pixel-loader";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { LanguageProvider } from "@/contexts/language-provider";
@@ -166,6 +167,7 @@ export default function RootLayout({
 
         {/* Medição: só carrega depois do aceite no aviso de cookies */}
         <AnalyticsLoader />
+        <MetaPixelLoader />
         <CookieBanner />
 
         {/* Console Easter Egg */}

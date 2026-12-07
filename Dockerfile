@@ -8,6 +8,10 @@ RUN apk add --no-cache python3 make g++
 COPY package.json package-lock.json* ./
 RUN npm ci
 COPY . .
+# O ID do pixel da Meta entra no build (o navegador lê, não é segredo). Vazio, o pixel fica desligado.
+# No Dokploy vai em "Build-time Arguments", não só nas variáveis de ambiente.
+ARG NEXT_PUBLIC_META_PIXEL_ID=""
+ENV NEXT_PUBLIC_META_PIXEL_ID=$NEXT_PUBLIC_META_PIXEL_ID
 RUN npm run build
 
 # ---- Estágio 2: produção ----

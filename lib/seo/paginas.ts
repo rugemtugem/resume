@@ -29,6 +29,7 @@ export function paginasDoSite(): PaginaDoSite[] {
         { caminho: "/casos", nome: "Casos", tipo: "Página", prioridade: 0.9 },
         ...CASOS.map((c) => ({ caminho: `/casos/${c.slug}`, nome: `Caso: ${c.titulo}`, tipo: "Caso" as const, prioridade: 0.8 })),
         { caminho: "/projetos", nome: "Projetos", tipo: "Página", prioridade: 0.8 },
+        { caminho: "/diagnostico", nome: "Diagnóstico rápido", tipo: "Página", prioridade: 0.8 },
         { caminho: "/blog", nome: "Blog", tipo: "Página", prioridade: 0.7, modificadaEm: maisNovo },
         ...posts.map((p) => ({ caminho: `/blog/${p.slug}`, nome: p.titulo, tipo: "Post" as const, prioridade: 0.7, modificadaEm: new Date(p.publicadoEm) })),
         { caminho: "/privacidade", nome: "Privacidade", tipo: "Página", prioridade: 0.2 },

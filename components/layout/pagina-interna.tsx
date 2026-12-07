@@ -3,6 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import { ArrowRight, Calendar, Sparkles } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { linkWhatsApp } from "@/lib/contato";
 
 export interface Migalha {
     nome: string;
@@ -10,9 +11,7 @@ export interface Migalha {
 }
 
 const SITE = "https://rugemtugem.dev";
-const WHATSAPP =
-    "https://wa.me/5511986514401?text=" +
-    encodeURIComponent("Oi, Fábio! Quero agendar o diagnóstico gratuito de 30 minutos.");
+const WHATSAPP = linkWhatsApp("Oi, Fábio! Quero agendar o diagnóstico gratuito de 30 minutos.");
 
 /** Os mesmos gradientes dos ícones do processo na home. */
 export const GRADIENTES = [

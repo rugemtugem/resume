@@ -2,6 +2,7 @@
 
 import { FaWhatsapp } from "react-icons/fa";
 import { FAB } from "@/components/ui/buttons";
+import { linkWhatsApp } from "@/lib/contato";
 
 /**
  * WhatsAppButton Component
@@ -15,8 +16,7 @@ import { FAB } from "@/components/ui/buttons";
  * ```
  */
 export function WhatsAppButton() {
-    const whatsappNumber = "5511986514401";
-    const whatsappLink = `https://wa.me/${whatsappNumber}`;
+    const whatsappLink = linkWhatsApp();
 
     return (
         <FAB

@@ -36,6 +36,10 @@ abre normalmente, mas o painel responde "não está configurado" e o banco é ap
    Depois, quando existirem: `GOOGLE_CHAVE=/data/google-conta-de-servico.json`, `GA4_PROPERTY_ID` e
    `GSC_SITE` (ver `marketing/apoio/09-metricas-conta-de-servico-google.md`).
 
+   Pixel da Meta: `NEXT_PUBLIC_META_PIXEL_ID` vai em **Build-time Arguments** (o Dockerfile recebe como `ARG`),
+   porque o navegador lê esse valor e ele é fixado no build. Vazio ou ausente, o pixel fica desligado. Mesmo com
+   ID, só carrega depois do aceite no aviso de cookies.
+
    **Não** configure `IG_GRAPH_BASE`, `LINKEDIN_API_BASE` nem `GOOGLE_API_BASE`: elas só existem em
    localhost, para apontar para a API falsa. Sem elas, o servidor fala com as APIs de verdade.
 3. **Agendador**, a cada 5 minutos. No crontab do servidor (troque o segredo):

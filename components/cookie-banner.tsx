@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { EVENTO_CONSENTIMENTO, gravarConsentimento, lerConsentimento } from "@/lib/consent";
+import { META_PIXEL_ID } from "@/lib/meta-pixel";
 
 /** Aviso de cookies. Aparece enquanto a pessoa não escolheu. */
 export function CookieBanner() {
@@ -28,8 +29,10 @@ export function CookieBanner() {
         >
             <div className="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center gap-4">
                 <p className="text-sm text-[var(--text-secondary)] flex-1">
-                    Este site usa o Google Analytics para saber quais páginas são visitadas e quais botões de contato
-                    são clicados. Ele só é ligado se você aceitar.{" "}
+                    {/* O pixel só entra no texto quando existe de verdade. */}
+                    {META_PIXEL_ID
+                        ? "Este site usa o Google Analytics e o pixel da Meta para saber quais páginas são visitadas, quais botões de contato são clicados e quais anúncios trouxeram a visita. Eles só são ligados se você aceitar."
+                        : "Este site usa o Google Analytics para saber quais páginas são visitadas e quais botões de contato são clicados. Ele só é ligado se você aceitar."}{" "}
                     <Link href="/privacidade" className="underline text-[var(--text-primary)]">
                         Política de privacidade
                     </Link>

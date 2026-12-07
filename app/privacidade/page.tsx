@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EscolhaDeCookies } from "@/components/cookie-banner";
+import { META_PIXEL_ID } from "@/lib/meta-pixel";
 
 export const metadata = {
   title: "Política de privacidade | Rugemtugem",
@@ -33,7 +34,7 @@ export default function PrivacidadePage() {
 
         <header className="space-y-3">
           <h1 className="text-4xl font-bold text-[var(--text-primary)]">Política de privacidade</h1>
-          <p>Última atualização: 21 de novembro de 2026.</p>
+          <p>Última atualização: 7 de dezembro de 2026.</p>
         </header>
 
         <section className="space-y-3">
@@ -66,6 +67,18 @@ export default function PrivacidadePage() {
           <p>
             O seu nome, o seu e-mail, o seu telefone e o texto da sua mensagem não são enviados ao Google
             Analytics. Se você recusar, o Google Analytics não é carregado.
+          </p>
+          {/* Só aparece quando o pixel tem ID. Sem ID ele não carrega, e a página não fala de algo que não existe. */}
+          {META_PIXEL_ID && (
+            <p>
+              Com o mesmo aceite, o site liga também o pixel da Meta (Facebook e Instagram), que registra a visita,
+              a conclusão do diagnóstico rápido e o clique no WhatsApp, para saber quais anúncios trouxeram
+              contato. As respostas do diagnóstico, o seu nome e o seu telefone não são enviados à Meta.
+            </p>
+          )}
+          <p>
+            O diagnóstico rápido da página /diagnostico roda só no seu navegador: as respostas não são enviadas
+            ao site. Elas só saem se você tocar no botão do WhatsApp e enviar a mensagem.
           </p>
           <p>A sua escolha fica guardada só no seu navegador. Você pode trocar quando quiser:</p>
           <EscolhaDeCookies />
