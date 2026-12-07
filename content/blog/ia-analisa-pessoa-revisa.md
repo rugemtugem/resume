@@ -16,11 +16,9 @@ Essa é a parte em que a IA vai bem. Ela lê tudo o que a pessoa preencheu, orga
 
 ## O exemplo do diagnóstico para mentores
 
-No Prosperus Club, construí um sistema de diagnóstico para mentores e para quem dá mentoria. O diagnóstico tem 4 módulos. O mentor responde, a IA (Google Gemini) analisa as respostas e gera um plano de ação, e um painel administrativo acompanha os diagnósticos em tempo real.
+Num clube de mentoria de empresários, construí um sistema de diagnóstico para mentores e para quem dá mentoria. O diagnóstico tem 4 módulos. O mentor responde, a IA (Google Gemini) analisa as respostas e gera um plano de ação, e um painel administrativo acompanha os diagnósticos em tempo real.
 
 O plano de ação sai da IA, e o que fazer com ele quem decide é o mentor. Ele conhece o próprio negócio, a história e o momento, coisas que nenhum formulário captura inteiro.
-
-O caso completo está em [diagnóstico com IA para mentores](/casos/prosperus-club-diagnostico-mentoria).
 
 ## Onde a IA não decide sozinha
 

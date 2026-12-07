@@ -1,6 +1,5 @@
 tema: 2026 em quatro casos
 categoria: Para empresas
-agendar: 2026-12-29 10:00
 link: /casos
 
 ## capa

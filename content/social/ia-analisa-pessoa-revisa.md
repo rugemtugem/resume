@@ -1,7 +1,6 @@
 tema: A IA faz a análise. A pessoa revisa.
 categoria: Dicas de IA
 agendar: 2026-12-15 12:00
-link: /casos/prosperus-club-diagnostico-mentoria
 
 ## capa
 titulo: A IA faz a análise. [A pessoa revisa.]
@@ -35,7 +34,7 @@ A IA é rápida para ler um formulário longo e escrever uma primeira análise. 
 
 Por isso eu divido o trabalho em duas partes: a IA analisa, a pessoa revisa e decide.
 
-No diagnóstico para mentores que construí para o Prosperus Club, a IA analisa as respostas e gera um plano de ação. O que fazer com o plano, quem decide é o mentor.
+No diagnóstico para mentores que construí para um clube de mentoria de empresários, a IA analisa as respostas e gera um plano de ação. O que fazer com o plano, quem decide é o mentor.
 
 O caso completo está no site. O link está na bio.
 
@@ -46,7 +45,7 @@ A IA faz a análise. A pessoa revisa.
 
 É assim que eu divido o trabalho quando a IA entra num diagnóstico. A IA lê tudo o que a pessoa preencheu, organiza por assunto e devolve uma primeira versão. Quem revisa começa de um rascunho, em vez de uma página em branco.
 
-No sistema de diagnóstico que construí para o Prosperus Club, o mentor responde 4 módulos, a IA (Google Gemini) analisa as respostas e gera um plano de ação. O que fazer com o plano, quem decide é o mentor.
+No sistema de diagnóstico que construí para um clube de mentoria de empresários, o mentor responde 4 módulos, a IA (Google Gemini) analisa as respostas e gera um plano de ação. O que fazer com o plano, quem decide é o mentor.
 
 O que eu confiro antes de qualquer análise sair:
 1. Conta. A IA erra soma, porcentagem e data.

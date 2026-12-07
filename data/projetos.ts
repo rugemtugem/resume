@@ -104,7 +104,7 @@ export const FERRAMENTAS: GrupoDeFerramentas[] = [
     {
         titulo: "Para mentores e para quem dá mentoria",
         texto: "Sistemas para clubes e programas de mentoria: do diagnóstico do mentor ao acompanhamento de cada mentorado.",
-        referencia: MLS,
+        // referencia: MLS, (marca oculta por enquanto, ver MARCAS_OCULTAS em data/casos.ts)
         itens: [
             { nome: "Diagnóstico com IA para o mentor", texto: "Roteiro em módulos que ajuda o mentor a transformar o que sabe em uma oferta, com plano de ação gerado por IA." },
             { nome: "Aplicativo do clube ou do programa", texto: "Cada mentorado tem o seu acesso: agenda dos encontros, conteúdos, benefícios e a comunidade do grupo." },

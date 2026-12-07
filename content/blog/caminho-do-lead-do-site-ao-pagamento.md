@@ -32,9 +32,9 @@ Cada número dessa lista é uma passagem entre ferramentas. É onde o caminho co
 
 Esse aviso automático entre sistemas se chama webhook. Quando ele chega, o negócio avança de etapa sem ninguém digitar.
 
-## Como foi na Sales Prime
+## Como foi numa empresa de educação
 
-Na Sales Prime, o site em WordPress, com vagas, blog e páginas de captação, foi ligado ao HubSpot, ao Pagar.me e à Guru em um hub de integrações. O caso está em [site ligado ao CRM e ao pagamento](/casos/sales-prime-site-crm-pagamento).
+Numa empresa de educação, o site em WordPress, com vagas, blog e páginas de captação, foi ligado ao HubSpot, ao Pagar.me e à Guru em um hub de integrações.
 
 ## Perguntas frequentes
 

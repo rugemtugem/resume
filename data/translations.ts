@@ -90,7 +90,7 @@ export const translations = {
                 { value: "2000", label: "Ano em que a Rugemtugem começou", desc: "Atendendo empresas desde novembro de 2000.", href: "#about" },
                 { value: "5 estrelas", label: "Em 3 avaliações no Google", desc: "Com link para cada avaliação, logo abaixo do topo.", href: "#avaliacoes" },
                 { value: "2008", label: "Cliente mais antigo com avaliação pública", desc: "\"Já sou cliente do Fábio há 12 anos, desde 2008.\" Avaliação no Google.", href: "#avaliacoes" },
-                { value: "4", label: "Clientes com caso publicado", desc: "Sales Prime, Prosperus Club, Campanha 21 Dias e S&S Comércio.", href: "#cases" },
+                { value: "2", label: "Clientes com caso publicado", desc: "Campanha 21 Dias e S&S Comércio.", href: "#cases" },
             ],
         },
         contact: {
@@ -198,7 +198,7 @@ export const translations = {
         },
         success_cases: {
             title: "Casos de clientes",
-            subtitle: "Quatro clientes, com nome",
+            subtitle: "Clientes, com nome",
             description: "O problema que existia em cada empresa e o que a Rugemtugem construiu.",
             items: [
                 {

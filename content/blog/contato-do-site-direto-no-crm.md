@@ -30,11 +30,9 @@ Quando a empresa também vende pelo site, o meio de pagamento entra no mesmo cam
 
 O ponto técnico que mais importa é ter um lugar só por onde tudo passa. Sem isso, cada formulário e cada página ganha uma ligação própria, e depois de um tempo ninguém sabe mais o que está ligado a quê.
 
-## Como ficou na Sales Prime
+## Como ficou numa empresa de educação
 
-Para a Sales Prime eu construí o site em WordPress, com área de vagas, blog e páginas de captação, e liguei tudo a HubSpot, Pagar.me e Guru por meio de um hub de integrações, que é esse lugar só por onde tudo passa. O contato entra pelo site e segue para o CRM e para o pagamento pelo mesmo caminho.
-
-O caso está em [site ligado ao CRM e ao pagamento](/casos/sales-prime-site-crm-pagamento).
+Para uma empresa de educação eu construí o site em WordPress, com área de vagas, blog e páginas de captação, e liguei tudo a HubSpot, Pagar.me e Guru por meio de um hub de integrações, que é esse lugar só por onde tudo passa. O contato entra pelo site e segue para o CRM e para o pagamento pelo mesmo caminho.
 
 ## Um teste simples no seu site
 

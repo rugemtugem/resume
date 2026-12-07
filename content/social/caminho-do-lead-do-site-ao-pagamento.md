@@ -33,7 +33,7 @@ Entre o formulário do site e o pagamento, um lead passa por várias ferramentas
 
 Os pontos em que ele mais se perde: o formulário que só manda e-mail, a origem que some e o pagamento que o CRM não vê.
 
-Na Sales Prime, o site foi ligado ao HubSpot, ao Pagar.me e à Guru em um hub de integrações.
+Numa empresa de educação, o site foi ligado ao HubSpot, ao Pagar.me e à Guru em um hub de integrações.
 
 O caminho completo está no blog. O link está na bio.
 
@@ -49,7 +49,7 @@ Os três que mais vejo:
 
 O que ligar: o formulário cria o contato com a origem, o CRM distribui para quem atende, e a ferramenta de cobrança avisa o CRM quando o pagamento entra.
 
-Na Sales Prime, o site em WordPress foi ligado ao HubSpot, ao Pagar.me e à Guru em um hub de integrações.
+Numa empresa de educação, o site em WordPress foi ligado ao HubSpot, ao Pagar.me e à Guru em um hub de integrações.
 
 O caminho completo: {link}
 

@@ -55,7 +55,7 @@ Em muitos sites o formulário faz uma coisa só: manda um e-mail. Daí em diante
 
 Quando o site entrega direto, o contato é gravado no CRM no momento do envio, já com a origem, e o vendedor é avisado na hora. O e-mail vira só uma cópia de segurança.
 
-Escrevi sobre as três perdas que ninguém mede e sobre como ficou na Sales Prime: {link}
+Escrevi sobre as três perdas que ninguém mede e sobre como ficou numa empresa de educação: {link}
 
 #crm #vendas #integracao
 

@@ -38,9 +38,9 @@ A parte de IA costuma ser a menor do projeto. Em volta dela ficam quatro coisas 
 
 ## Um exemplo real
 
-Para o Prosperus Club eu construí um sistema de diagnóstico em quatro módulos, feito para mentores. A pessoa responde um roteiro guiado, a IA analisa as respostas e o sistema devolve um plano de ação. A equipe acompanha tudo por um painel administrativo.
+Para um clube de mentoria de empresários eu construí um sistema de diagnóstico em quatro módulos, feito para mentores. A pessoa responde um roteiro guiado, a IA analisa as respostas e o sistema devolve um plano de ação. A equipe acompanha tudo por um painel administrativo.
 
-A IA faz um passo do caminho. O roteiro, o formato do plano e o painel são o que encaixa esse passo no trabalho da equipe. O caso está em [diagnóstico com IA para mentores](/casos/prosperus-club-diagnostico-mentoria).
+A IA faz um passo do caminho. O roteiro, o formato do plano e o painel são o que encaixa esse passo no trabalho da equipe.
 
 ## Como testar antes de investir
 

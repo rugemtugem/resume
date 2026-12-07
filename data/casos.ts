@@ -15,7 +15,13 @@ export interface Caso {
     referencia?: (string | { texto: string; url: string })[];
 }
 
-export const CASOS: Caso[] = [
+/**
+ * Marcas fora do site por enquanto (pedido do Fábio, 07/12/2026, durante a recolocação). O currículo continua com elas.
+ * Para voltar, esvazie a lista e reverta os textos do commit que a criou (posts, roteiros, contagem da home).
+ */
+export const MARCAS_OCULTAS = ["Sales Prime", "Prosperus Club"];
+
+const TODOS_OS_CASOS: Caso[] = [
     {
         slug: "ss-comercio-whatsapp-bling",
         client: "S&S Comércio",
@@ -52,6 +58,8 @@ export const CASOS: Caso[] = [
         ],
     },
 ];
+
+export const CASOS: Caso[] = TODOS_OS_CASOS.filter((caso) => !MARCAS_OCULTAS.includes(caso.client));
 
 export function detalhesDoCaso(client: string): ProjectCase {
     const itens = translations.pt.success_cases.items as unknown as ProjectCase[];
