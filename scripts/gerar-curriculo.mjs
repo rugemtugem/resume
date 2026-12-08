@@ -18,6 +18,11 @@ const t = translations.pt;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const fonte = (peso) => pathToFileURL(join(RAIZ, "public", "fontes", `inter-latin-${peso}-normal.woff`)).href;
 const limpo = (url) => url.replace(/^https?:\/\//, "");
+// O marcador vai como texto: bolinha de CSS some na extração e o ATS lê tudo como parágrafo corrido.
+const ponto = (d) => `<li>• ${esc(d)}</li>`;
+// No ATS a data vai em número (08/2024): leitor de currículo em inglês não entende "Ago" nem "Dez".
+const MESES = { Jan: "01", Fev: "02", Mar: "03", Abr: "04", Mai: "05", Jun: "06", Jul: "07", Ago: "08", Set: "09", Out: "10", Nov: "11", Dez: "12" };
+const periodoAts = (p) => p.replace(/\b([A-Z][a-z]{2})\/(\d{4})/g, (m, mes, ano) => (MESES[mes] ? `${MESES[mes]}/${ano}` : m));
 
 const grupos = [
     [t.skills.technology, skills.technology],
@@ -56,8 +61,8 @@ p { margin: 0 0 4pt; }
 .linha b { font-weight: 800; color: #1a202c; font-size: 9.8pt; }
 .linha span { white-space: nowrap; color: #4a5568; font-size: 8.6pt; }
 .papel { font-weight: 600; color: #4a5568; margin: 0 0 2pt; }
-ul.pontos { margin: 0; padding-left: 11pt; }
-ul.pontos li { margin-bottom: 1pt; }
+ul.pontos { margin: 0; padding-left: 0; list-style: none; }
+ul.pontos li { margin-bottom: 1pt; padding-left: 9pt; text-indent: -9pt; }
 .tec { color: #4a5568; font-size: 8.4pt; margin-top: 2pt; }
 .projetos { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt 16pt; }
 .projetos .item { margin: 0; }
@@ -95,7 +100,7 @@ ${t.experience.items
         (e) => `<div class="item">
   <div class="linha"><b>${esc(e.company)}</b><span>${esc(e.period)} · ${esc(e.location)}</span></div>
   <p class="papel">${esc(e.role)}</p>
-  <ul class="pontos">${e.description.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
+  <ul class="pontos">${e.description.map(ponto).join("")}</ul>
 </div>`,
     )
     .join("\n")}
@@ -131,10 +136,10 @@ function htmlAts(ATS) {
         const a = ATS.experiencias[nome];
         if (!a) throw new Error(`Experiência sem pontos no ATS: ${nome}`);
         return `<div class="item">
-  <div class="linha"><b>${esc(a.empresa ?? e.company)}</b><span>${esc(e.period)}</span></div>
+  <div class="linha"><b>${esc(a.empresa ?? e.company)}</b><span>${esc(periodoAts(e.period))}</span></div>
   <p class="papel">${esc(a.cargo ?? e.role)} · ${esc(a.local ?? e.location)}</p>
   ${a.texto ? `<p>${esc(a.texto)}</p>` : ""}
-  <ul class="pontos">${a.pontos.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
+  <ul class="pontos">${a.pontos.map(ponto).join("")}</ul>
   <p class="tec">Tecnologias: ${esc(e.technologies.join(", "))}.</p>
 </div>`;
     });
@@ -143,7 +148,7 @@ function htmlAts(ATS) {
         if (!p) throw new Error(`Projeto sem dados no site: ${comeco}`);
         return `<div class="item"><b>${esc(p.name)}</b><p class="papel">${esc(p.myRole)}</p><p>${esc(p.description)} Ferramentas: ${esc(p.tools.join(", "))}.</p></div>`;
     });
-    const cursos = t.education.items.map((f) => `<li>${esc(f.degree)}, ${esc(f.institution)}, ${esc(ATS.tipoDoCurso[f.degree] ?? "curso")}, ${esc(f.period)}.</li>`);
+    const cursos = t.education.items.map((f) => `<li>• ${esc(f.degree)}, ${esc(f.institution)}, ${esc(ATS.tipoDoCurso[f.degree] ?? "curso")}, ${esc(f.period)}.</li>`);
     return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -166,8 +171,8 @@ p { margin: 0 0 3pt; }
 .linha b { font-weight: 800; font-size: 9.8pt; }
 .linha span { white-space: nowrap; color: #2d3748; }
 .papel { font-weight: 600; color: #2d3748; margin: 0 0 2pt; }
-ul { margin: 0 0 2pt; padding-left: 13pt; }
-li { margin-bottom: 1pt; }
+ul { margin: 0 0 2pt; padding-left: 0; list-style: none; }
+li { margin-bottom: 1pt; padding-left: 9pt; text-indent: -9pt; }
 .tec { color: #2d3748; font-size: 8.8pt; }
 b { font-weight: 800; }
 .comp p { margin-bottom: 2pt; }
