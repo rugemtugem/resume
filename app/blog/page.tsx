@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Clock, Flame, Star } from "lucide-react";
-import { PaginaInterna, TopoInterno, Faixa, TituloDeSecao, ChamadaDiagnostico } from "@/components/layout/pagina-interna";
+import { ArrowRight } from "lucide-react";
+import { PaginaInterna, TopoInterno, Faixa, ChamadaDiagnostico } from "@/components/layout/pagina-interna";
 import { ListaDePosts, Etiqueta } from "@/components/blog/lista-de-posts";
 import type { PostDaLista } from "@/components/blog/lista-de-posts";
 import { CATEGORIAS, capaDoPost, dataPorExtenso, postsPublicados } from "@/lib/blog";
@@ -54,50 +54,75 @@ export default function BlogPage() {
       />
 
       {vitrine ? (
-        <>
-          <Faixa fundo="secundario" largura="max-w-7xl">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-10">
-              <Link
-                href={`/blog/${vitrine.slug}`}
-                className="group lg:col-span-2 flex flex-col rounded-3xl overflow-hidden bg-[var(--bg-primary)]/60 backdrop-blur-xl border border-[var(--border-color)]/50 shadow-2xl hover:border-[var(--primary-color)]/40 transition-all duration-300"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element -- miniatura gerada pela rota /blog/capa */}
-                <img src={vitrine.capa} alt="" width={1200} height={630} fetchPriority="high" decoding="async" className="w-full aspect-[1200/630] object-cover" />
-                <div className="p-6 md:p-8">
-                  <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--text-secondary)] mb-4">
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-[var(--primary-color)] to-[var(--secondary-color)]">
-                      <Star className="w-3.5 h-3.5" aria-hidden="true" />
-                      Mais recente
-                    </span>
-                    <Etiqueta categoria={vitrine.categoria} nome={vitrine.categoriaNome} />
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="w-4 h-4" aria-hidden="true" />
-                      {vitrine.minutos} min de leitura
-                    </span>
-                    <span>{vitrine.dataTexto}</span>
-                  </div>
-                  <h2 className="text-2xl md:text-4xl font-bold leading-tight mb-4">{vitrine.titulo}</h2>
-                  <p className="text-lg text-[var(--text-secondary)] leading-relaxed mb-6">{vitrine.descricao}</p>
-                  <span className="inline-flex items-center gap-2 font-semibold text-[var(--primary-color)]">
-                    Ler o post
-                    <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                  </span>
+        <div className="area-do-blog">
+          {/* Vitrine no mesmo desenho do topo do post: título e autor à esquerda, capa grande à direita, data no canto. */}
+          <section aria-labelledby="vitrine-titulo" className="bg-[var(--bg-secondary)] px-4 md:px-8 py-10 md:py-16">
+            <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-x-14 gap-y-8 lg:items-center">
+              <div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+                  <span className="font-semibold text-[var(--primary-color)]">Mais recente</span>
+                  <Etiqueta categoria={vitrine.categoria} nome={vitrine.categoriaNome} />
                 </div>
-              </Link>
+                <h2 id="vitrine-titulo" className="mt-5 text-[1.75rem] md:text-[2.5rem] font-extrabold leading-[1.1] tracking-tight">
+                  <Link href={`/blog/${vitrine.slug}`} className="hover:text-[var(--primary-color)] transition-colors">
+                    {vitrine.titulo}
+                  </Link>
+                </h2>
+                <p className="mt-5 text-lg text-[var(--text-secondary)] leading-relaxed">{vitrine.descricao}</p>
+                <p className="mt-5 text-[var(--text-secondary)]">
+                  Escrito por: <span className="font-semibold text-[var(--text-primary)] underline decoration-[var(--secondary-color)] decoration-2 underline-offset-4">Fábio Rugemtugem</span>
+                </p>
+                {/* O link do botão repete o do título: fica fora da leitura de tela e do teclado para não anunciar duas vezes. */}
+                <Link
+                  href={`/blog/${vitrine.slug}`}
+                  aria-hidden="true"
+                  tabIndex={-1}
+                  className="inline-flex items-center justify-center gap-2 min-h-11 mt-7 px-6 rounded-full font-extrabold text-[var(--bg-primary)] bg-[var(--primary-color)] hover:opacity-90 transition-opacity"
+                >
+                  Ler o post
+                  <ArrowRight className="w-5 h-5" aria-hidden="true" />
+                </Link>
+              </div>
 
-              <aside className="rounded-3xl p-6 md:p-8 bg-[var(--bg-primary)]/60 backdrop-blur-xl border border-[var(--border-color)]/50">
-                <h2 className="flex items-center gap-2 text-xl font-bold mb-6">
-                  <Flame className="w-5 h-5 text-[var(--primary-color)]" aria-hidden="true" />
+              <div>
+                <Link href={`/blog/${vitrine.slug}`} aria-hidden="true" tabIndex={-1} className="block">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- miniatura gerada pela rota /blog/capa */}
+                  <img src={vitrine.capa} alt="" width={1200} height={630} fetchPriority="high" decoding="async" className="w-full h-auto aspect-[1200/630] rounded-2xl" />
+                </Link>
+                <p className="mt-4 flex flex-wrap lg:justify-end gap-x-2 gap-y-1 text-sm text-[var(--text-secondary)]">
+                  <span>
+                    Publicado: <time dateTime={vitrine.publicadoEm}>{vitrine.dataTexto}</time>
+                  </span>
+                  <span>({vitrine.minutos} min de leitura)</span>
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <Faixa largura="max-w-6xl">
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_18rem] gap-12 lg:gap-14">
+              <section aria-labelledby="todos-os-posts">
+                <h2 id="todos-os-posts" className="text-2xl md:text-3xl font-extrabold tracking-tight mb-6">
+                  {resto.length > 0 ? "Mais posts" : "Todos os posts"}
+                </h2>
+                {/* O post da vitrine não repete aqui: no celular ele apareceria duas vezes seguidas. */}
+                {resto.length > 0 ? <ListaDePosts posts={resto} /> : <p className="text-[var(--text-secondary)]">Os próximos posts aparecem aqui.</p>}
+              </section>
+
+              <aside aria-labelledby="mais-lidos" className="lg:sticky lg:top-28 lg:self-start">
+                <h2 id="mais-lidos" className="text-sm font-semibold text-[var(--primary-color)] uppercase tracking-wider mb-5">
                   {temLeituras ? "Mais lidos" : "Recomendados"}
                 </h2>
                 {lateral.length === 0 ? (
                   <p className="text-[var(--text-secondary)]">Os próximos posts aparecem aqui.</p>
                 ) : (
-                  <ol className="space-y-5">
+                  <ol className="divide-y divide-[var(--border-color)] border-y border-[var(--border-color)]">
                     {lateral.map((post, indice) => (
                       <li key={post.slug}>
-                        <Link href={`/blog/${post.slug}`} className="group flex gap-4">
-                          <span className="text-3xl font-black leading-none text-gradient-neon w-8 shrink-0">{indice + 1}</span>
+                        <Link href={`/blog/${post.slug}`} className="group flex gap-4 py-4">
+                          <span className="text-lg font-extrabold text-[var(--primary-color)] w-5 shrink-0" aria-hidden="true">
+                            {indice + 1}
+                          </span>
                           <span>
                             <span className="block font-semibold leading-snug group-hover:text-[var(--primary-color)] transition-colors">{post.titulo}</span>
                             <span className="block text-sm text-[var(--text-secondary)] mt-1">
@@ -112,12 +137,7 @@ export default function BlogPage() {
               </aside>
             </div>
           </Faixa>
-
-          <Faixa largura="max-w-7xl">
-            <TituloDeSecao rotulo={`${posts.length} ${posts.length === 1 ? "post" : "posts"}`} titulo="Todos os" destaque="posts" texto="Busque por assunto, filtre pela linha ou ordene pelos mais lidos." />
-            <ListaDePosts posts={posts} />
-          </Faixa>
-        </>
+        </div>
       ) : (
         <Faixa fundo="secundario">
           <p className="text-center text-xl text-[var(--text-secondary)]">Os primeiros posts estão sendo escritos.</p>
