@@ -1,7 +1,7 @@
 // Senha, sessão e regra da Agenda. Importa o TypeScript direto (o Node tira os tipos).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { hashSenha, conferirSenha, assinarSessao, sessaoValida, DURACAO_DA_SESSAO_MS, brasiliaParaUtc, utcParaBrasilia, visivelNaAgenda } from "../lib/admin/seguranca.ts";
+import { hashSenha, conferirSenha, assinarSessao, sessaoValida, DURACAO_DA_SESSAO_MS, brasiliaParaUtc, utcParaBrasilia, visivelNaAgenda, jaSaiuNaRede, quandoSaiu } from "../lib/admin/seguranca.ts";
 
 test("senha: confere a certa e recusa a errada", () => {
   const hash = hashSenha("uma senha de teste");
@@ -62,4 +62,13 @@ test("senha: hash cortado ou malformado nunca confere, nem com senha vazia", () 
     assert.equal(conferirSenha("", ruim), false, "senha vazia com " + ruim.slice(0, 20));
   }
   assert.equal(conferirSenha("uma-senha-bem-longa", bom), true);
+});
+
+test("roteiro: o que já saiu na rede não é agendado de novo", () => {
+  assert.equal(jaSaiuNaRede([]), null);
+  assert.equal(jaSaiuNaRede([{ status: "agendado" }, { status: "erro" }]), null);
+  assert.equal(jaSaiuNaRede([{ status: "agendado" }, { status: "publicado", publicado_em: "2026-12-09T15:00:03.648Z" }]), "2026-12-09T15:00:03.648Z");
+  assert.equal(jaSaiuNaRede([{ status: "publicando" }]), "agora");
+  assert.equal(quandoSaiu("2026-12-09T15:00:03.648Z"), "09/12 às 12:00");
+  assert.equal(quandoSaiu("agora"), "agora há pouco");
 });

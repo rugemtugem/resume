@@ -71,3 +71,21 @@ export function visivelNaAgenda(linha: { status: string; quando_utc: string } | 
     if (!linha) return false;
     return (linha.status === "aprovado" || linha.status === "publicado") && Date.parse(linha.quando_utc) <= agora;
 }
+
+/**
+ * Diz se algum post da fila de um roteiro já saiu (ou está saindo agora). Aprovar de novo só troca o que ainda
+ * está na fila: o que já foi para a rede não volta, então agendar outro publicaria em dobro.
+ * Devolve o horário da publicação (ou "agora") para o aviso do painel, ou null se nada saiu.
+ */
+export function jaSaiuNaRede(posts: { status: string; publicado_em?: string | null }[]): string | null {
+    const saiu = posts.find((p) => p.status === "publicado" || p.status === "publicando");
+    if (!saiu) return null;
+    return saiu.status === "publicando" ? "agora" : saiu.publicado_em || "antes";
+}
+
+/** "2026-12-09T15:00:03Z" vira "09/12 às 12:00" (Brasília), para os avisos do painel. */
+export function quandoSaiu(quando: string): string {
+    if (quando === "agora" || quando === "antes") return quando === "agora" ? "agora há pouco" : "antes";
+    const b = utcParaBrasilia(quando);
+    return `${b.slice(8, 10)}/${b.slice(5, 7)} às ${b.slice(11, 16)}`;
+}

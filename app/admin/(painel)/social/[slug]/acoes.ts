@@ -5,11 +5,11 @@ import sharp from "sharp";
 import { exigirAdmin } from "@/lib/admin/sessao";
 import { brasiliaParaUtc } from "@/lib/admin/seguranca";
 import { agendaDoBlog, aprovarPost } from "@/lib/agenda";
-import { visivelNaAgenda } from "@/lib/admin/seguranca";
+import { jaSaiuNaRede, quandoSaiu, visivelNaAgenda } from "@/lib/admin/seguranca";
 import { todosOsPosts } from "@/lib/blog";
-import { agendarPost, cancelarCarrosseisDoSlug, cancelarReelsDoSlug } from "@/lib/instagram/fila";
+import { agendarPost, cancelarCarrosseisDoSlug, cancelarReelsDoSlug, carrosseisDoSlug, reelsDoSlug } from "@/lib/instagram/fila";
 import { caminhoDaMidia, salvarDocumento, salvarImagem } from "@/lib/instagram/midia";
-import { agendarNoLinkedin, cancelarLinkedinDoSlug } from "@/lib/linkedin/fila";
+import { agendarNoLinkedin, cancelarLinkedinDoSlug, linkedinDoSlug } from "@/lib/linkedin/fila";
 import { comLink, roteiroDoLinkedin } from "@/lib/linkedin/regras";
 import { roteiroPorSlug } from "@/lib/social";
 import { pdfDeImagens } from "@/lib/social/pdf";
@@ -38,20 +38,32 @@ export async function acaoAprovarTudo(_anterior: Retorno, dados: FormData): Prom
     const post = todosOsPosts().find((p) => p.slug === slug);
     if (post?.rascunho) return { erro: "O post do blog ainda tem a linha Rascunho: sim. Tire a linha do arquivo para aprovar.", ok: null };
 
+    // O que já saiu numa rede não é agendado de novo: aprovar outra vez (para tentar de novo o que deu erro, por
+    // exemplo) publicaria em dobro ali. Foi assim que o LinkedIn da planilha saiu duas vezes em 09/12/2026.
+    const carrosselSaiu = jaSaiuNaRede(carrosseisDoSlug(slug));
+    const linkedinSaiu = jaSaiuNaRede(linkedinDoSlug(slug));
+    const pediuLinkedin = Boolean(arquivo.roteiro.linkedin) && dados.get("linkedin") === "sim";
+    if (carrosselSaiu && (!pediuLinkedin || linkedinSaiu)) {
+        return { erro: `O carrossel deste roteiro já saiu no Instagram (${quandoSaiu(carrosselSaiu)})${linkedinSaiu ? ` e o post já saiu no LinkedIn (${quandoSaiu(linkedinSaiu)})` : ""}. Nada foi agendado de novo.`, ok: null };
+    }
+
     try {
         // As imagens são geradas primeiro: se alguma falhar, nada é aprovado nem agendado pela metade.
         const nomes: string[] = [];
-        for (let i = 0; i < arquivo.roteiro.slides.length; i++) {
-            const png = Buffer.from(await imagemDoSlide(arquivo.roteiro, i).arrayBuffer());
-            nomes.push(await salvarImagem(png, `${slug}-${i + 1}`));
+        let trocados = 0;
+        if (!carrosselSaiu) {
+            for (let i = 0; i < arquivo.roteiro.slides.length; i++) {
+                const png = Buffer.from(await imagemDoSlide(arquivo.roteiro, i).arrayBuffer());
+                nomes.push(await salvarImagem(png, `${slug}-${i + 1}`));
+            }
+            trocados = cancelarCarrosseisDoSlug(slug);
+            agendarPost({ tipo: "carrossel", titulo: arquivo.roteiro.tema, slug, midias: nomes, legenda: arquivo.roteiro.legenda, quandoUtc: quando });
         }
-        const trocados = cancelarCarrosseisDoSlug(slug);
-        agendarPost({ tipo: "carrossel", titulo: arquivo.roteiro.tema, slug, midias: nomes, legenda: arquivo.roteiro.legenda, quandoUtc: quando });
         // Post que já está no ar não é tocado: mudar a data dele para o horário do carrossel o tiraria do blog até lá.
         const postNoAr = visivelNaAgenda(agendaDoBlog()[slug]);
         if (post && !postNoAr) aprovarPost(post.slug, post.titulo, quando);
 
-        const paraLinkedin = Boolean(arquivo.roteiro.linkedin) && dados.get("linkedin") === "sim";
+        const paraLinkedin = pediuLinkedin && !linkedinSaiu;
         let trocadosNoLinkedin = 0;
         if (paraLinkedin) {
             const site = process.env.SITE_URL || "https://rugemtugem.dev";
@@ -69,7 +81,14 @@ export async function acaoAprovarTudo(_anterior: Retorno, dados: FormData): Prom
         }
 
         for (const caminho of ["/", "/blog", `/blog/${slug}`, "/blog/rss.xml", "/sitemap.xml", "/admin", "/admin/agenda", "/admin/instagram", "/admin/linkedin", `/admin/social/${slug}`]) revalidatePath(caminho);
-        const partes = [post && !postNoAr ? "Post do blog aprovado." : "", `Carrossel de ${nomes.length} slides agendado.`, trocados > 0 ? "O carrossel que estava na fila foi trocado por este." : "", paraLinkedin ? "Post do LinkedIn agendado." : "", trocadosNoLinkedin > 0 ? "O post do LinkedIn que estava na fila foi trocado por este." : ""];
+        const partes = [
+            post && !postNoAr ? "Post do blog aprovado." : "",
+            carrosselSaiu ? `O carrossel já saiu no Instagram (${quandoSaiu(carrosselSaiu)}) e não foi agendado de novo.` : `Carrossel de ${nomes.length} slides agendado.`,
+            trocados > 0 ? "O carrossel que estava na fila foi trocado por este." : "",
+            paraLinkedin ? "Post do LinkedIn agendado." : "",
+            pediuLinkedin && linkedinSaiu ? `O post do LinkedIn já saiu (${quandoSaiu(linkedinSaiu)}) e não foi agendado de novo.` : "",
+            trocadosNoLinkedin > 0 ? "O post do LinkedIn que estava na fila foi trocado por este." : "",
+        ];
         return { erro: null, ok: partes.filter(Boolean).join(" ") };
     } catch (e) {
         return { erro: e instanceof Error ? e.message : "Não foi possível agendar.", ok: null };
@@ -91,6 +110,9 @@ export async function acaoAgendarReels(_anterior: Retorno, dados: FormData): Pro
     if (!quando) return { erro: "Escolha a data e a hora.", ok: null };
     if (arquivo.problemas.length > 0) return { erro: `Corrija o arquivo antes de agendar: ${arquivo.problemas.join(" ")}`, ok: null };
     if (!video.endsWith(".mp4") || !caminhoDaMidia(video) || !capa.endsWith(".jpg") || !caminhoDaMidia(capa)) return { erro: "O vídeo ou a capa não chegaram ao servidor. Gere o vídeo de novo.", ok: null };
+
+    const reelsSaiu = jaSaiuNaRede(reelsDoSlug(slug));
+    if (reelsSaiu) return { erro: `O Reels deste roteiro já saiu no Instagram (${quandoSaiu(reelsSaiu)}). Nada foi agendado de novo.`, ok: null };
 
     try {
         const trocados = cancelarReelsDoSlug(slug);
