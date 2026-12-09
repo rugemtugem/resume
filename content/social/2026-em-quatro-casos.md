@@ -1,41 +1,41 @@
 tema: 2026 em quatro casos
 categoria: Para empresas
-link: /casos
+link: /projetos
 
 ## capa
 titulo: 2026 em [quatro casos].
-nota: O que passou a acontecer sozinho em cada cliente.
+nota: O que passou a acontecer sozinho em cada projeto.
 
 ## pontos
-titulo: Para [empresas]
+titulo: Para [clientes]
 - S&S Comércio: pedido do WhatsApp direto no Bling
-- Sales Prime: site ligado ao CRM e ao pagamento
+- Campanha 21 Dias: inscrições e certificados automáticos
 
 ## pontos
-titulo: Com [IA e sob medida]
+titulo: Nos [meus projetos]
 inicio: 3
-- Prosperus Club: diagnóstico com IA para mentores
-- Campanha 21 Dias: inscrições e certificados automáticos
+- Calcula Trabalhador: o post do blog vira carrossel, Reels e stories
+- rugemtugem.dev: um roteiro publica no blog, no Instagram e no LinkedIn
 
 ## cta
 titulo: O seu caso pode ser [o próximo]?
 nota: No diagnóstico gratuito de 30 minutos eu olho o seu processo.
 
 ## legenda
-2026 em quatro casos, com nome:
+2026 em quatro casos, dois de clientes e dois meus:
 
 S&S Comércio: o pedido do WhatsApp passou a entrar sozinho no Bling.
-Sales Prime: o site ficou ligado ao CRM e ao pagamento.
-Prosperus Club: diagnóstico com IA para mentores.
 Campanha 21 Dias: inscrições e certificados automáticos.
+Calcula Trabalhador: o post do blog vira carrossel, Reels e stories, e a publicação no Instagram sai pela agenda.
+rugemtugem.dev: um roteiro só publica no blog, no Instagram e no LinkedIn. Este post saiu assim.
 
-Cada caso tem página própria no site. O link está na bio.
+Todos estão na página de projetos do site. O link está na bio.
 
 #retrospectiva #automacao #integracao #ia #pme
 
 ## reels
 eyebrow: Retrospectiva
-nota: Os casos estão no site. O link está na bio.
+nota: Os projetos estão no site. O link está na bio.
 
 ### titulo 4.5
 2026 em {quatro casos}
@@ -44,9 +44,9 @@ sub: O que passou a acontecer sozinho.
 ### passos 7.5
 titulo: Os casos
 - S&S Comércio | Pedido no Bling
-- Sales Prime | Site, CRM e pagamento
-- Prosperus Club | Diagnóstico com IA
 - Campanha 21 Dias | Certificados automáticos
+- Calcula Trabalhador | Blog vira Reels
+- rugemtugem.dev | Um roteiro, três canais
 
 ### titulo 4
 O próximo pode ser {o seu}
