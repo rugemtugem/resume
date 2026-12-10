@@ -39,6 +39,7 @@ export default async function AgendaDoInstagramPage({ searchParams }: { searchPa
 
     const fila = filaDoInstagram();
     const resumo = resumoDoCanal(fila, agora);
+    const vencidos = fila.filter((p) => p.status === "agendado" && Date.parse(p.quando_utc) <= agora).sort((a, b) => a.quando_utc.localeCompare(b.quando_utc));
 
     const itens = ordenarPorSituacao(
         roteirosSociais().map((arquivo) => {
@@ -91,6 +92,29 @@ export default async function AgendaDoInstagramPage({ searchParams }: { searchPa
 
             <section id="pausa" className={`${cartao} scroll-mt-20 ${pausado ? "border-amber-500/60" : ""}`} aria-label="Pausa do Instagram">
                 <PausaDoInstagram pausado={pausado} />
+                {pausado && vencidos.length > 0 && (
+                    // Os vencidos travam o interruptor, então o botão de cancelar fica aqui, sem precisar caçar na fila.
+                    <div className="mt-4 rounded-lg border border-amber-500/40 p-3">
+                        <p className="text-sm font-semibold text-amber-500 mb-2">
+                            {vencidos.length === 1 ? "Este item venceu e trava a pausa" : `Estes ${vencidos.length} itens venceram e travam a pausa`}. Cancele para poder desligar:
+                        </p>
+                        <ul className="flex flex-col gap-2">
+                            {vencidos.map((p) => (
+                                <li key={p.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
+                                    <span className="min-w-0">
+                                        <strong>{p.titulo}</strong> · {p.tipo === "reels" ? "Reels" : p.tipo === "carrossel" ? "carrossel" : "imagem"} · {dataCurta(p.quando_utc)}
+                                    </span>
+                                    <form action={acaoCancelar}>
+                                        <input type="hidden" name="id" value={p.id} />
+                                        <button type="submit" className={botaoSimples}>
+                                            Cancelar
+                                        </button>
+                                    </form>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
                 {pausado && resumo.agendados + resumo.comErro > 0 && (
                     <p className="text-sm text-amber-500 mt-3">
                         Ainda há {resumo.agendados + resumo.comErro} {resumo.agendados + resumo.comErro === 1 ? "item" : "itens"} na fila. Com a pausa ligada nada sai, mas vale cancelar o que você já publicou à mão.
