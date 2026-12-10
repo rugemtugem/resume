@@ -106,6 +106,20 @@ export default function PrivacidadePage() {
             contato@rugemtugem.dev.
           </p>
         </section>
+
+        <section id="exclusao-de-dados" className="space-y-3">
+          <h2 className="text-2xl font-semibold text-[var(--text-primary)]">Instagram e exclusão de dados</h2>
+          <p>
+            A Rugemtugem tem um app na Meta que publica posts, carrosséis e Reels no próprio perfil @rugemtugem. Ele
+            só acessa essa conta e não lê dados de quem segue, comenta ou manda mensagem.
+          </p>
+          <p>
+            Se você conectou alguma conta a esse app e quer apagar os dados dela, escreva para contato@rugemtugem.dev
+            com o assunto &quot;Exclusão de dados&quot; e o nome de usuário da conta. A gente apaga em até 30 dias e
+            responde confirmando. Você também pode tirar o acesso do app a qualquer hora no Instagram, em
+            Configurações, Permissões do site, Apps e sites.
+          </p>
+        </section>
       </article>
     </main>
   );
