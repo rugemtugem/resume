@@ -3,7 +3,7 @@ import { valorDoInsight } from "@/lib/metricas/regras";
 
 /**
  * Cliente da API do Instagram, portado do publicador do Calcula Trabalhador. Aceita os dois tipos de token
- * da Meta: o do login do Instagram (IGAA) e o do login unificado dos apps novos (EAA).
+ * da Meta: o do login do Instagram (IGAA) e o EAA, que vem do login unificado ou é o token de uma Página.
  * Em localhost fala só com a API falsa (scripts/graph-falsa.mjs).
  */
 
@@ -49,6 +49,14 @@ export interface Conta {
 
 export async function lerConta(token: string): Promise<Conta> {
     if (tipoDoToken(token) === "facebook") {
+        // Token de Página (login do Facebook): a conta do Instagram vem ligada à Página. Em outro token o campo não existe e cai no unificado.
+        try {
+            const pagina = await pedir("GET", `${enderecos(token).api}/me`, token, { fields: "instagram_business_account{id,username}" });
+            const ig = pagina.instagram_business_account as { id?: string; username?: string } | undefined;
+            if (ig?.id && ig.username) return { ig_user_id: String(ig.id), username: String(ig.username), account_type: "Profissional" };
+        } catch {
+            // segue para o login unificado
+        }
         // No login unificado, /me é o usuário de sistema do app. A conta do Instagram vem da lista de contas atribuídas.
         const lista = await pedir("GET", `${enderecos(token).api}/me/assigned_instagram_accounts`, token, { fields: "id,username" });
         const contas = (lista.data as { id?: string; username?: string }[] | undefined) ?? [];
