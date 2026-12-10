@@ -8,6 +8,7 @@ import { variacao } from "@/lib/metricas/regras";
 import { PERIODOS, diaCurto, inteiro } from "@/lib/metricas/regras";
 import { acaoAtualizarMetricas, acaoGravarMetas } from "./acoes";
 import { GraficoDiario } from "./grafico";
+import { BotaoAtualizar } from "./botao-atualizar";
 
 const cartao = "rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-5 md:p-6";
 const botaoSimples = "px-4 py-2 rounded-lg text-sm font-semibold border-2 border-[var(--border-color)] hover:border-[var(--primary-color)]";
@@ -199,9 +200,7 @@ export default async function MetricasPage({ searchParams }: { searchParams: Pro
                         </Link>
                     ))}
                     <form action={acaoAtualizarMetricas}>
-                        <button type="submit" className={botaoSimples}>
-                            Atualizar agora
-                        </button>
+                        <BotaoAtualizar className={`${botaoSimples} disabled:opacity-60 disabled:cursor-wait`} />
                     </form>
                 </div>
             </div>
