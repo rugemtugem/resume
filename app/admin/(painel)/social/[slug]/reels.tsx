@@ -26,7 +26,7 @@ async function enviar(arquivo: Blob, parametros: string, tipo: string): Promise<
  * Reels do roteiro: o vídeo é gerado aqui no navegador (precisa do Chrome ou do Edge no computador),
  * conferido na prévia e só então enviado e agendado.
  */
-export function Reels({ slug, texto, categoria, trilhas, dataPadrao, bloqueado }: { slug: string; texto: string; categoria: string; trilhas: { id: string; nome: string }[]; dataPadrao: string; bloqueado: boolean }) {
+export function Reels({ slug, texto, categoria, trilhas, dataPadrao, bloqueado, pausado = false }: { slug: string; texto: string; categoria: string; trilhas: { id: string; nome: string }[]; dataPadrao: string; bloqueado: boolean; pausado?: boolean }) {
     const [previa, setPrevia] = useState("");
     const [trilha, setTrilha] = useState(trilhas[0]?.id ?? "");
     const [progresso, setProgresso] = useState<number | null>(null);
@@ -138,7 +138,8 @@ export function Reels({ slug, texto, categoria, trilhas, dataPadrao, bloqueado }
                                 Baixar o vídeo
                             </a>
                         </p>
-                        <div className="flex flex-wrap items-end gap-3">
+                        {pausado && <p className="text-sm text-amber-500">Instagram pausado: baixe o vídeo e publique à mão. O agendamento volta quando a pausa for desligada.</p>}
+                        <div className={pausado ? "hidden" : "flex flex-wrap items-end gap-3"}>
                             <div>
                                 <label htmlFor="reels-quando" className="block text-sm font-semibold mb-2">
                                     Data e hora (Brasília)

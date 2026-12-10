@@ -5,6 +5,9 @@ import { dataPorExtenso, todosOsPosts } from "@/lib/blog";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { PASTA_DE_DADOS } from "@/lib/db";
+import { jaSaiuNaRede } from "@/lib/admin/seguranca";
+import { instagramPausado } from "@/lib/canais";
+import { NOME_DO_CANAL, caixasDeAprovacao } from "@/lib/canais/regras";
 import { carrosseisDoSlug, contaConectada, reelsDoSlug } from "@/lib/instagram/fila";
 import { TRILHAS } from "@/lib/reels/motor.js";
 import { duracaoDoReels } from "@/lib/reels/regras";
@@ -39,9 +42,11 @@ function cortaNoVerMais(texto: string): number {
 /**
  * Tudo de um roteiro: aprovação, slides, Reels, story, LinkedIn e legenda. Aparece na tela própria do roteiro e,
  * com "embutido", dentro da sanfona das listas (sem o cabeçalho, que a linha da lista já mostra).
+ * Com "canal", mostra e aprova só o que é daquele canal: é assim que as páginas do Instagram e do LinkedIn usam.
+ * Sem "canal" (a tela própria do roteiro), a aprovação traz uma caixa por canal.
  * Quem chama confere o login.
  */
-export async function PainelDoRoteiro({ slug, embutido = false }: { slug: string; embutido?: boolean }) {
+export async function PainelDoRoteiro({ slug, embutido = false, canal }: { slug: string; embutido?: boolean; canal?: "instagram" | "linkedin" }) {
     const arquivo = roteiroPorSlug(slug);
     if (!arquivo) return <p className="text-sm text-[var(--text-secondary)]">Roteiro não encontrado.</p>;
 
@@ -60,9 +65,22 @@ export async function PainelDoRoteiro({ slug, embutido = false }: { slug: string
     const postNoAr = visivelNaAgenda(linhaDoBlog, horaAtual());
     const amanha = new Date(horaAtual() + 24 * 3600e3).toISOString();
     const doRoteiro = roteiro.agendar ? brasiliaParaUtc(roteiro.agendar) : null;
-    const sugerida = pendente?.quando_utc ?? (postNoAr ? (doRoteiro && Date.parse(doRoteiro) > horaAtual() ? doRoteiro : amanha) : (linhaDoBlog?.quando_utc ?? doRoteiro ?? post?.publicadoEm ?? amanha));
-    const rotulo = post && !postNoAr ? "Aprovar post e agendar carrossel" : "Agendar carrossel";
-    const bloqueado = problemas.length > 0 || Boolean(post?.rascunho);
+    const sugerida = (canal === "linkedin" ? liPendente?.quando_utc : pendente?.quando_utc) ?? (postNoAr ? (doRoteiro && Date.parse(doRoteiro) > horaAtual() ? doRoteiro : amanha) : (linhaDoBlog?.quando_utc ?? doRoteiro ?? post?.publicadoEm ?? amanha));
+    const pausado = instagramPausado();
+    const todas = caixasDeAprovacao({
+        temPost: Boolean(post),
+        postRascunho: Boolean(post?.rascunho),
+        postNoAr,
+        temLinkedin: Boolean(roteiro.linkedin),
+        instagramPausado: pausado,
+        carrosselSaiu: jaSaiuNaRede(naFila),
+        linkedinSaiu: jaSaiuNaRede(linkedinDoSlug(slug)),
+    }).map((c) => ({ ...c, nome: c.canal === "instagram" ? "Instagram (carrossel)" : NOME_DO_CANAL[c.canal] }));
+    const caixas = canal ? todas.filter((c) => c.canal === canal) : todas;
+    const rotulo = canal === "instagram" ? "Agendar carrossel" : canal === "linkedin" ? "Agendar no LinkedIn" : "Aprovar nos canais marcados";
+    const bloqueado = problemas.length > 0;
+    const doInstagram = canal !== "linkedin";
+    const doLinkedin = canal !== "instagram";
     // Só entram na lista as músicas que existem na pasta de dados. "Sem música" está sempre disponível.
     const trilhas = TRILHAS.filter((t) => t.id === "" || existsSync(join(PASTA_DE_DADOS, "trilhas", `${t.id}.mp3`)));
     const trilhasOrdenadas = [...trilhas.filter((t) => t.id !== ""), ...trilhas.filter((t) => t.id === "")];
@@ -76,7 +94,7 @@ export async function PainelDoRoteiro({ slug, embutido = false }: { slug: string
         <div className={embutido ? "space-y-6" : "space-y-8"}>
             {!embutido && (
             <div>
-                <Link href="/admin/agenda#postagens" className="text-sm font-semibold text-[var(--primary-color)]">
+                <Link href="/admin/agenda" className="text-sm font-semibold text-[var(--primary-color)]">
                     Voltar para a Agenda
                 </Link>
                 <h1 className="text-3xl font-bold mt-3 mb-2">{roteiro.tema || slug}</h1>
@@ -105,27 +123,30 @@ export async function PainelDoRoteiro({ slug, embutido = false }: { slug: string
                     Aprovar
                 </h2>
                 <p className="text-sm text-[var(--text-secondary)] mb-5">
-                    {post && !postNoAr ? "Um clique aprova o post do blog e agenda o carrossel no mesmo horário. O post entra no ar antes de o carrossel sair." : postNoAr ? "O post do blog já está no ar e não é alterado. O carrossel sai no horário escolhido." : "O carrossel sai no horário escolhido."}{" "}
-                    As imagens são gravadas como aparecem abaixo.
+                    {canal === "instagram"
+                        ? "Agenda só o carrossel do Instagram. As imagens são gravadas como aparecem abaixo. O Reels tem o próprio botão, mais abaixo."
+                        : canal === "linkedin"
+                          ? "Agenda só o post do LinkedIn, com os cards em um documento."
+                          : "Cada canal marcado é agendado no mesmo horário, um de cada vez: se um falhar, os outros seguem. O blog entra no ar antes das redes."}
                 </p>
                 <ul className="text-sm space-y-1 mb-5">
-                    {post?.rascunho && <li className="text-amber-500">O post do blog tem a linha Rascunho: sim. Tire a linha do arquivo para poder aprovar.</li>}
-                    {!conta && <li className="text-amber-500">Nenhuma conta do Instagram conectada. Dá para agendar, mas nada sai enquanto a conta não for conectada.</li>}
-                    {roteiro.linkedin && !contaLi && <li className="text-amber-500">Nenhuma conta do LinkedIn conectada. Dá para agendar, mas nada sai enquanto a conta não for conectada.</li>}
-                    {liPendente && <li>Já existe um post do LinkedIn deste roteiro na fila para {horaDeBrasilia(liPendente.quando_utc)}. Aprovar de novo troca por este.</li>}
-                    {linhaDoBlog && !postNoAr && <li>Post do blog já aprovado para {horaDeBrasilia(linhaDoBlog.quando_utc)}.</li>}
-                    {postNoAr && linhaDoBlog && <li className="text-emerald-500">Post do blog no ar desde {horaDeBrasilia(linhaDoBlog.quando_utc)}.</li>}
-                    {pendente && (
+                    {doInstagram && !pausado && !conta && <li className="text-amber-500">Nenhuma conta do Instagram conectada. Dá para agendar, mas nada sai enquanto a conta não for conectada.</li>}
+                    {doLinkedin && roteiro.linkedin && !contaLi && <li className="text-amber-500">Nenhuma conta do LinkedIn conectada. Dá para agendar, mas nada sai enquanto a conta não for conectada.</li>}
+                    {doLinkedin && liPendente && <li>Já existe um post do LinkedIn deste roteiro na fila para {horaDeBrasilia(liPendente.quando_utc)}. Aprovar de novo troca por este.</li>}
+                    {!canal && linhaDoBlog && !postNoAr && <li>Post do blog já aprovado para {horaDeBrasilia(linhaDoBlog.quando_utc)}.</li>}
+                    {!canal && postNoAr && linhaDoBlog && <li className="text-emerald-500">Post do blog no ar desde {horaDeBrasilia(linhaDoBlog.quando_utc)}.</li>}
+                    {doInstagram && pendente && (
                         <li>
                             Já existe um carrossel deste roteiro na fila para {horaDeBrasilia(pendente.quando_utc)}
                             {pendente.status === "erro" ? " (com erro)" : ""}. Aprovar de novo troca pelo desta prévia.
                         </li>
                     )}
-                    {publicado && <li className="text-emerald-500">Um carrossel deste roteiro já foi publicado{publicado.publicado_em ? ` em ${horaDeBrasilia(publicado.publicado_em)}` : ""}. Aprovar de novo publica outro.</li>}
+                    {doInstagram && publicado && <li className="text-emerald-500">Um carrossel deste roteiro já foi publicado{publicado.publicado_em ? ` em ${horaDeBrasilia(publicado.publicado_em)}` : ""}. Ele não é agendado de novo.</li>}
                 </ul>
-                <FormularioDeAprovacao slug={slug} dataPadrao={utcParaBrasilia(sugerida)} rotulo={rotulo} bloqueado={bloqueado} temLinkedin={Boolean(roteiro.linkedin)} />
+                <FormularioDeAprovacao slug={slug} dataPadrao={utcParaBrasilia(sugerida)} rotulo={rotulo} bloqueado={bloqueado} caixas={caixas} />
             </section>
 
+            {doInstagram && (
             <section aria-labelledby="titulo-slides">
                 <h2 id="titulo-slides" className="text-xl font-bold mb-4">
                     Slides
@@ -153,7 +174,9 @@ export async function PainelDoRoteiro({ slug, embutido = false }: { slug: string
                     ))}
                 </ol>
             </section>
+            )}
 
+            {doInstagram && (
             <section className={cartao} aria-labelledby="titulo-reels">
                 <h2 id="titulo-reels" className="text-xl font-bold mb-2">
                     Reels
@@ -165,14 +188,15 @@ export async function PainelDoRoteiro({ slug, embutido = false }: { slug: string
                             {reelsNaFila ? ` Já existe um Reels deste roteiro na fila para ${horaDeBrasilia(reelsNaFila.quando_utc)}; agendar de novo troca por este.` : ""}
                             {reelsPublicado ? " Um Reels deste roteiro já foi publicado." : ""}
                         </p>
-                        <Reels slug={slug} texto={roteiro.reels} categoria={roteiro.categoria} trilhas={trilhasOrdenadas} dataPadrao={utcParaBrasilia(new Date(Date.parse(sugerida) + 3 * 3600e3).toISOString())} bloqueado={problemas.length > 0} />
+                        <Reels slug={slug} texto={roteiro.reels} categoria={roteiro.categoria} trilhas={trilhasOrdenadas} dataPadrao={utcParaBrasilia(new Date(Date.parse(sugerida) + 3 * 3600e3).toISOString())} bloqueado={problemas.length > 0} pausado={pausado} />
                     </>
                 ) : (
                     <p className="text-sm text-[var(--text-secondary)]">Este roteiro não tem a seção reels. Para ter vídeo, acrescente a seção no arquivo.</p>
                 )}
             </section>
+            )}
 
-            {roteiro.slides.length > 0 && (
+            {doInstagram && roteiro.slides.length > 0 && (
                 <section className={cartao} aria-labelledby="titulo-story">
                     <h2 id="titulo-story" className="text-xl font-bold mb-2">
                         Story
@@ -208,6 +232,7 @@ export async function PainelDoRoteiro({ slug, embutido = false }: { slug: string
                 </section>
             )}
 
+            {doLinkedin && (
             <section className={cartao} aria-labelledby="titulo-linkedin">
                 <h2 id="titulo-linkedin" className="text-xl font-bold mb-3">
                     LinkedIn
@@ -256,7 +281,9 @@ export async function PainelDoRoteiro({ slug, embutido = false }: { slug: string
                     <p className="text-sm text-[var(--text-secondary)]">Este roteiro não tem a seção linkedin, então não vai para o LinkedIn. Para ir, acrescente a seção no arquivo.</p>
                 )}
             </section>
+            )}
 
+            {doInstagram && (
             <section className={cartao} aria-labelledby="titulo-legenda">
                 <h2 id="titulo-legenda" className="text-xl font-bold mb-3">
                     Legenda
@@ -264,6 +291,7 @@ export async function PainelDoRoteiro({ slug, embutido = false }: { slug: string
                 <p className="whitespace-pre-wrap text-sm leading-relaxed">{roteiro.legenda || "Sem legenda no arquivo."}</p>
                 <p className="text-xs text-[var(--text-secondary)] mt-3">{roteiro.legenda.length} de 2.200 caracteres.</p>
             </section>
+            )}
         </div>
     );
 }

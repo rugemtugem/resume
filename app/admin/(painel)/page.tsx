@@ -61,7 +61,7 @@ export default async function InicioDoPainel() {
         {
             href: "/admin/agenda",
             nome: "Agenda",
-            texto: "Postagens, stories dos próximos dias e as filas do Instagram e do LinkedIn.",
+            texto: "Blog, Instagram e LinkedIn, cada canal na sua página.",
             icone: CalendarCheck,
             pendente: comErro > 0 ? plural(comErro, "publicação com erro", "publicações com erro") : pendencias.length > 0 ? pendencias.join(", ") : undefined,
             resumo: `${plural(postsNoAr, "post no ar", "posts no ar")}, ${plural(igAgendados + liAgendados + postsAgendados, "publicação agendada", "publicações agendadas")}.`,

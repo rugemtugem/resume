@@ -6,6 +6,7 @@ import { brasiliaParaUtc } from "@/lib/admin/seguranca";
 import { agendarPost, cancelarPost, conectarConta, desconectarConta, tentarDeNovo } from "@/lib/instagram/fila";
 import { caminhoDaMidia } from "@/lib/instagram/midia";
 import { problemasDaLegenda, problemasDasMidias, semToken } from "@/lib/instagram/regras";
+import { instagramPausado } from "@/lib/canais";
 
 export interface Retorno {
     erro: string | null;
@@ -17,7 +18,7 @@ export async function acaoConectar(_anterior: Retorno, dados: FormData): Promise
     const token = String(dados.get("token") || "");
     try {
         const conta = await conectarConta(token);
-        revalidatePath("/admin/agenda");
+        revalidatePath("/admin/agenda", "layout");
         return { erro: null, ok: `Conta @${conta.username} conectada.` };
     } catch (e) {
         return { erro: semToken(e instanceof Error ? e.message : "Não foi possível conectar.", token), ok: null };
@@ -27,11 +28,12 @@ export async function acaoConectar(_anterior: Retorno, dados: FormData): Promise
 export async function acaoDesconectar(): Promise<void> {
     await exigirAdmin();
     desconectarConta();
-    revalidatePath("/admin/agenda");
+    revalidatePath("/admin/agenda", "layout");
 }
 
 export async function acaoAgendar(_anterior: Retorno, dados: FormData): Promise<Retorno> {
     await exigirAdmin();
+    if (instagramPausado()) return { erro: "O Instagram está pausado: nada foi agendado. Desligue a pausa para voltar a agendar.", ok: null };
     const titulo = String(dados.get("titulo") || "").trim().slice(0, 120);
     // O formulário manda cada quebra de linha como "\r\n"; fica só a quebra simples, para a legenda não sair com espaço dobrado.
     const legenda = String(dados.get("legenda") || "").replace(/\r\n?/g, "\n");
@@ -48,7 +50,7 @@ export async function acaoAgendar(_anterior: Retorno, dados: FormData): Promise<
 
     try {
         agendarPost({ tipo, titulo, midias: nomes, legenda: legenda.trim(), quandoUtc: quando as string });
-        revalidatePath("/admin/agenda");
+        revalidatePath("/admin/agenda", "layout");
         return { erro: null, ok: tipo === "carrossel" ? `Carrossel de ${nomes.length} imagens agendado.` : "Imagem agendada." };
     } catch (e) {
         return { erro: e instanceof Error ? e.message : "Não foi possível agendar.", ok: null };
@@ -58,11 +60,13 @@ export async function acaoAgendar(_anterior: Retorno, dados: FormData): Promise<
 export async function acaoCancelar(dados: FormData): Promise<void> {
     await exigirAdmin();
     cancelarPost(Number(dados.get("id")));
-    revalidatePath("/admin/agenda");
+    revalidatePath("/admin/agenda", "layout");
 }
 
 export async function acaoTentarDeNovo(dados: FormData): Promise<void> {
     await exigirAdmin();
+    // Com o canal pausado o item ficaria parado na fila e sairia sozinho ao religar: melhor não recolocar.
+    if (instagramPausado()) return;
     tentarDeNovo(Number(dados.get("id")));
-    revalidatePath("/admin/agenda");
+    revalidatePath("/admin/agenda", "layout");
 }

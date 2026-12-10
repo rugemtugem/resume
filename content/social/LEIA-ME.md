@@ -91,5 +91,8 @@ aviso: O link está na bio.
 
 ## Onde aprovar
 
-Painel, menu **Instagram**, bloco **Carrosséis prontos**. A tela do roteiro mostra os slides, o Reels,
-o story, o texto do LinkedIn e o botão de aprovar. O Reels é gerado ali mesmo, no Chrome ou no Edge.
+Painel, menu **Agenda**. Cada canal tem a sua página: **Blog**, **Instagram** (carrossel, Reels e stories) e
+**LinkedIn**. Na página do canal, abrir a linha do roteiro mostra as peças e agenda só ali. A tela própria do
+roteiro (`/admin/social/<nome>`) aprova em mais de um canal de uma vez, com uma caixa por canal.
+Com o interruptor "Instagram pausado" ligado, nada é agendado nem publicado no Instagram: as peças ficam na
+página para baixar e publicar à mão. O Reels é gerado ali mesmo, no Chrome ou no Edge.

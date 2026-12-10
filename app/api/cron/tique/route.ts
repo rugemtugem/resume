@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { pegarTrava, publicarVencidos, registrarBatimento, soltarTrava } from "@/lib/agenda";
+import { instagramPausado } from "@/lib/canais";
 import { banco } from "@/lib/db";
 import { manutencaoDiaria, publicarVencidosDoInstagram } from "@/lib/instagram/fila";
+import { semToken } from "@/lib/instagram/regras";
 import { publicarVencidosDoLinkedin } from "@/lib/linkedin/fila";
 import { capturarRedes } from "@/lib/metricas/redes";
 import { renovarLinkedinSePreciso } from "@/lib/linkedin/oauth";
@@ -50,15 +52,31 @@ export async function POST(request: Request) {
             partes.push(`Blog: publicou ${publicados.length} (${publicados.join(", ")}).`);
         }
 
-        const instagram = await publicarVencidosDoInstagram();
+        // Cada rede roda sozinha: se uma quebrar no meio, a outra publica do mesmo jeito.
+        // Com o Instagram pausado a fila dele nem é lida: nada sai e nada ganha erro por causa da pausa.
+        let instagram = { publicados: 0, erros: 0 };
+        if (!instagramPausado()) {
+            try {
+                instagram = await publicarVencidosDoInstagram();
+            } catch (erro) {
+                console.error("Instagram:", semToken(erro instanceof Error ? erro.message : String(erro)));
+                partes.push("Instagram: a fila não pôde ser lida.");
+            }
+        }
         if (instagram.publicados > 0) partes.push(`Instagram: publicou ${instagram.publicados}.`);
         if (instagram.erros > 0) partes.push(`Instagram: ${instagram.erros} com erro.`);
-        if (instagram.publicados + instagram.erros > 0) revalidatePath("/admin/agenda");
+        if (instagram.publicados + instagram.erros > 0) revalidatePath("/admin/agenda", "layout");
 
-        const linkedin = await publicarVencidosDoLinkedin();
+        let linkedin = { publicados: 0, erros: 0 };
+        try {
+            linkedin = await publicarVencidosDoLinkedin();
+        } catch (erro) {
+            console.error("LinkedIn:", semToken(erro instanceof Error ? erro.message : String(erro)));
+            partes.push("LinkedIn: a fila não pôde ser lida.");
+        }
         if (linkedin.publicados > 0) partes.push(`LinkedIn: publicou ${linkedin.publicados}.`);
         if (linkedin.erros > 0) partes.push(`LinkedIn: ${linkedin.erros} com erro.`);
-        if (linkedin.publicados + linkedin.erros > 0) revalidatePath("/admin/agenda");
+        if (linkedin.publicados + linkedin.erros > 0) revalidatePath("/admin/agenda", "layout");
 
         if (primeiraVezHoje("manutencao")) {
             const manutencao = await manutencaoDiaria();
