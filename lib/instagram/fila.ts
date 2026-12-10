@@ -56,6 +56,8 @@ export async function conectarConta(token: string): Promise<ContaGuardada> {
          ON CONFLICT(apelido) DO UPDATE SET ig_user_id = excluded.ig_user_id, username = excluded.username, account_type = excluded.account_type,
            token = excluded.token, expira_em = excluded.expira_em, atualizado_em = excluded.atualizado_em`,
     ).run(APELIDO, conta.ig_user_id, conta.username, conta.account_type, limpo, tipoDoToken(limpo) === "instagram" ? new Date(agora.getTime() + 60 * 86400e3).toISOString() : VALIDADE_DESCONHECIDA, agora.toISOString());
+    // O erro das métricas fica guardado até uma coleta dar certo; com conta nova, o erro do token antigo não vale mais.
+    db.prepare("DELETE FROM cache_metricas WHERE chave = 'redes:ig:erro'").run();
     return contaConectada() as ContaGuardada;
 }
 
