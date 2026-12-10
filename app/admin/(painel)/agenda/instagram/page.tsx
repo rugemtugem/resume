@@ -5,10 +5,10 @@ import { brasiliaParaUtc, utcParaBrasilia } from "@/lib/admin/seguranca";
 import { exigirAdmin } from "@/lib/admin/sessao";
 import { instagramPausado } from "@/lib/canais";
 import { ORDEM_DAS_SITUACOES, ordenarPorSituacao, pecaQueVale, resumoDoCanal, situacaoNoCanal } from "@/lib/canais/regras";
-import { contaConectada, cotaDaConta, filaDoInstagram } from "@/lib/instagram/fila";
+import { PUBLICADO_A_MAO, contaConectada, cotaDaConta, filaDoInstagram } from "@/lib/instagram/fila";
 import { usandoApiFalsa } from "@/lib/instagram/graph";
 import { linkDoStory, roteirosSociais } from "@/lib/social";
-import { acaoCancelar, acaoDesconectar, acaoTentarDeNovo } from "../../instagram/acoes";
+import { acaoCancelar, acaoCancelarVarios, acaoDesconectar, acaoPublicadoAMao, acaoTentarDeNovo } from "../../instagram/acoes";
 import { FormularioDeAgendamento, FormularioDeToken } from "../../instagram/formularios";
 import { ControlesDaLista, Paginacao, SemResultado } from "../../lista";
 import { CopiarLink } from "../../social/[slug]/copiar";
@@ -214,7 +214,19 @@ export default async function AgendaDoInstagramPage({ searchParams }: { searchPa
                                             aviso={item.situacao === "pendencia" ? "O arquivo do roteiro tem pendência. Abra para ver o que corrigir." : item.situacao === "erro" ? "Uma publicação falhou. Veja o motivo na fila, mais abaixo." : undefined}
                                             quando={!item.quando ? "Sem data" : aAprovar || item.situacao === "pendencia" ? `Sugerido: ${dataCurta(item.quando)}` : dataCurta(item.quando)}
                                             selo={aAprovar && pausado ? <Selo texto="Publicar à mão" cor="bg-amber-500/15 text-amber-500" /> : <Selo texto={SITUACAO[item.situacao].texto} cor={SITUACAO[item.situacao].cor} />}
-                                            acoes={<BotaoDaSanfona id={id} href={enderecoDaSanfona(BASE, parametros, aberta ? "" : item.slug, id)} aberta={aberta} rotulo={pausado ? "Abrir as peças" : item.situacao === "agendado" ? "Mudar horário" : item.situacao === "publicado" ? "Abrir" : "Revisar e agendar"} primario={!pausado && item.situacao !== "publicado"} />}
+                                            acoes={
+                                                <>
+                                                    {(item.situacao === "aprovar" || item.situacao === "erro") && (
+                                                        <form action={acaoPublicadoAMao}>
+                                                            <input type="hidden" name="slug" value={item.slug} />
+                                                            <button type="submit" className={botaoSimples}>
+                                                                Já publiquei à mão
+                                                            </button>
+                                                        </form>
+                                                    )}
+                                                    <BotaoDaSanfona id={id} href={enderecoDaSanfona(BASE, parametros, aberta ? "" : item.slug, id)} aberta={aberta} rotulo={pausado ? "Abrir as peças" : item.situacao === "agendado" ? "Mudar horário" : item.situacao === "publicado" ? "Abrir" : "Revisar e agendar"} primario={!pausado && item.situacao !== "publicado"} />
+                                                </>
+                                            }
                                             painel={aberta ? <PainelDoRoteiro slug={item.slug} embutido canal="instagram" /> : undefined}
                                         />
                                     );
@@ -236,13 +248,22 @@ export default async function AgendaDoInstagramPage({ searchParams }: { searchPa
                 {resFila.itens.length === 0 ? (
                     <Vazio texto={aba === "ativos" ? "Nada na fila para sair." : "Nada aqui ainda."} />
                 ) : (
+                    <>
+                        {/* As caixinhas ficam nas linhas e apontam para este formulário pelo atributo form: assim não há formulário dentro de formulário. */}
+                        {resFila.itens.some((p) => p.status === "agendado" || p.status === "erro") && (
+                            <form id="ig-lote" action={acaoCancelarVarios} className="flex justify-end mb-3">
+                                <button type="submit" className={botaoSimples}>
+                                    Cancelar os marcados
+                                </button>
+                            </form>
+                        )}
                     <Tabela rotulo="Fila do Instagram" primeira="Publicação">
                         {resFila.itens.map((p) => (
                             <Linha
                                 key={p.id}
                                 id={`ig-${p.id}`}
                                 titulo={p.titulo}
-                                detalhe={`#${p.id} · ${p.tipo === "reels" ? "Reels, 1 vídeo" : p.tipo === "carrossel" ? `carrossel, ${p.midias.length} imagens` : "imagem"}${p.status !== "publicado" && p.tentativas > 0 ? ` · tentativas: ${p.tentativas} de 3` : ""}`}
+                                detalhe={`#${p.id} · ${p.erro === PUBLICADO_A_MAO ? `${p.tipo === "reels" ? "Reels" : "carrossel"}, publicado à mão` : p.tipo === "reels" ? "Reels, 1 vídeo" : p.tipo === "carrossel" ? `carrossel, ${p.midias.length} imagens` : "imagem"}${p.status !== "publicado" && p.tentativas > 0 ? ` · tentativas: ${p.tentativas} de 3` : ""}`}
                                 aviso={p.erro && p.status !== "publicado" ? p.erro : undefined}
                                 quando={dataCurta(p.status === "publicado" && p.publicado_em ? p.publicado_em : p.quando_utc)}
                                 selo={<Selo texto={DA_FILA[p.status]?.texto ?? p.status} cor={DA_FILA[p.status]?.cor ?? ""} />}
@@ -262,6 +283,12 @@ export default async function AgendaDoInstagramPage({ searchParams }: { searchPa
                                             </form>
                                         )}
                                         {(p.status === "agendado" || p.status === "erro") && (
+                                            <label className="inline-flex items-center gap-2 min-h-11 text-sm">
+                                                <input type="checkbox" name="ids" value={p.id} form="ig-lote" className="h-5 w-5" aria-label={`Marcar ${p.titulo} para cancelar`} />
+                                                Marcar
+                                            </label>
+                                        )}
+                                        {(p.status === "agendado" || p.status === "erro") && (
                                             <form action={acaoCancelar}>
                                                 <input type="hidden" name="id" value={p.id} />
                                                 <button type="submit" className={botaoSimples}>
@@ -274,6 +301,7 @@ export default async function AgendaDoInstagramPage({ searchParams }: { searchPa
                             />
                         ))}
                     </Tabela>
+                    </>
                 )}
                 <Paginacao {...listaDaFila} resultado={resFila} oQue="publicações" />
                 {conta && !pausado && (

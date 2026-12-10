@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { exigirAdmin } from "@/lib/admin/sessao";
 import { brasiliaParaUtc } from "@/lib/admin/seguranca";
-import { agendarPost, cancelarPost, conectarConta, desconectarConta, tentarDeNovo } from "@/lib/instagram/fila";
+import { agendarPost, cancelarPost, conectarConta, desconectarConta, marcarPublicadoAMao, tentarDeNovo } from "@/lib/instagram/fila";
+import { roteirosSociais } from "@/lib/social";
 import { caminhoDaMidia } from "@/lib/instagram/midia";
 import { problemasDaLegenda, problemasDasMidias, semToken } from "@/lib/instagram/regras";
 import { instagramPausado } from "@/lib/canais";
@@ -60,6 +61,23 @@ export async function acaoAgendar(_anterior: Retorno, dados: FormData): Promise<
 export async function acaoCancelar(dados: FormData): Promise<void> {
     await exigirAdmin();
     cancelarPost(Number(dados.get("id")));
+    revalidatePath("/admin/agenda", "layout");
+}
+
+/** Cancela de uma vez o que foi marcado na fila. */
+export async function acaoCancelarVarios(dados: FormData): Promise<void> {
+    await exigirAdmin();
+    for (const id of dados.getAll("ids").map(Number).filter(Number.isInteger)) cancelarPost(id);
+    revalidatePath("/admin/agenda", "layout");
+}
+
+/** Tira o roteiro da lista de aprovação: ele já saiu pelo celular. */
+export async function acaoPublicadoAMao(dados: FormData): Promise<void> {
+    await exigirAdmin();
+    const slug = String(dados.get("slug") || "");
+    const arquivo = roteirosSociais().find((r) => r.slug === slug);
+    if (!arquivo) return;
+    marcarPublicadoAMao(slug, arquivo.roteiro.tema || slug, arquivo.roteiro.reels ? ["carrossel", "reels"] : ["carrossel"]);
     revalidatePath("/admin/agenda", "layout");
 }
 

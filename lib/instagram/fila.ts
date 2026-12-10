@@ -99,6 +99,26 @@ export function cancelarPost(id: number): void {
     banco()?.prepare("UPDATE ig_post SET status = 'cancelado' WHERE id = ? AND status IN ('agendado', 'erro')").run(id);
 }
 
+export const PUBLICADO_A_MAO = "publicado à mão";
+
+/**
+ * O dono publicou o roteiro pelo celular: o que estava na fila sai e fica um registro de publicado para cada peça,
+ * assim o roteiro para de pedir aprovação. Sem mídia nem permalink, porque o post não passou pelo servidor.
+ */
+export function marcarPublicadoAMao(slug: string, titulo: string, tipos: TipoDePost[]): void {
+    const db = banco();
+    if (!db) throw new Error("Banco indisponível");
+    const agora = new Date().toISOString();
+    db.transaction(() => {
+        db.prepare("UPDATE ig_post SET status = 'cancelado' WHERE slug = ? AND status IN ('agendado', 'erro')").run(slug);
+        for (const tipo of tipos) {
+            db.prepare(
+                "INSERT INTO ig_post (apelido, tipo, titulo, slug, midias, legenda, quando_utc, status, erro, publicado_em, criado_em) VALUES (?, ?, ?, ?, '[]', '', ?, 'publicado', ?, ?, ?)",
+            ).run(APELIDO, tipo, tipo === "reels" ? `${titulo} (Reels)` : titulo, slug, agora, PUBLICADO_A_MAO, agora, agora);
+        }
+    })();
+}
+
 /** Carrosséis de um roteiro que ainda estão na fila (agendados ou com erro), do mais recente para o mais antigo. */
 export function carrosseisDoSlug(slug: string): PostDaFila[] {
     const linhas = (banco()?.prepare(`SELECT ${COLUNAS} FROM ig_post WHERE slug = ? AND tipo = 'carrossel' AND status <> 'cancelado' ORDER BY id DESC`).all(slug) as LinhaBruta[] | undefined) ?? [];
