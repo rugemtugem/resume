@@ -5,13 +5,15 @@ import type { Parametros } from "@/lib/admin/lista";
 import { utcParaBrasilia } from "@/lib/admin/seguranca";
 import { exigirAdmin } from "@/lib/admin/sessao";
 import { CATEGORIAS, todosOsPosts } from "@/lib/blog";
+import { selecionarPostsSemana } from "@/lib/canais/lote";
 import { ordenarPorSituacao } from "@/lib/canais/regras";
 import type { Situacao } from "@/lib/canais/regras";
 import { roteiroPorSlug } from "@/lib/social";
-import { acaoAprovar, acaoDesaprovar } from "../../acoes";
+import { acaoAprovar, acaoAprovarSemanaBlog, acaoDesaprovar } from "../../acoes";
 import { ControlesDaLista, Paginacao, SemResultado } from "../../lista";
 import { BotaoDaSanfona, Linha, Selo, Tabela, botaoPrimario, botaoSimples, dataCurta } from "../../tabela";
-import { Cabecalho, SITUACAO } from "../comum";
+import { Cabecalho, SITUACAO, cartao } from "../comum";
+import { BotaoAprovarSemana } from "./botao-lote";
 
 const FILTROS: Situacao[] = ["aprovar", "agendado", "rascunho", "publicado"];
 const BASE = "/admin/agenda/blog";
@@ -42,10 +44,34 @@ export default async function AgendaDoBlogPage({ searchParams }: { searchParams:
     }
     const resultado = filtrarEPaginar(itens, pedido, regras);
     const lista = { base: BASE, prefixo: "a", parametros, ancora: "postagens" };
+    const elegiveisSemana = selecionarPostsSemana(todosOsPosts(), agenda, agora);
 
     return (
         <div className="space-y-8">
             <Cabecalho titulo="Blog" texto="Posts do site. O post entra no ar sozinho na data aprovada. Instagram e LinkedIn têm cada um a sua página." />
+
+            {elegiveisSemana.length > 0 && (
+                <section aria-labelledby="titulo-lote-blog" className={`${cartao} flex flex-col md:flex-row md:items-center md:justify-between gap-4`}>
+                    <div className="space-y-1">
+                        <h2 id="titulo-lote-blog" className="text-base font-bold">
+                            Aprovação em lote da semana ({elegiveisSemana.length})
+                        </h2>
+                        <p className="text-sm text-[var(--text-secondary)]">
+                            Entram só posts prontos (sem rascunho) com data futura nos próximos 7 dias. Nível 2 (veto automático) está desligado.
+                        </p>
+                        <ul className="text-xs text-[var(--text-secondary)] list-disc pl-5 pt-1 space-y-0.5">
+                            {elegiveisSemana.map((p) => (
+                                <li key={p.slug}>
+                                    {p.titulo} ({dataCurta(p.publicadoEm)})
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                    <form action={acaoAprovarSemanaBlog} className="shrink-0">
+                        <BotaoAprovarSemana total={elegiveisSemana.length} className={`${botaoPrimario} disabled:opacity-60 disabled:cursor-wait`} />
+                    </form>
+                </section>
+            )}
 
             <section id="postagens" className="scroll-mt-20" aria-label="Posts do blog">
                 {itens.length === 0 ? (

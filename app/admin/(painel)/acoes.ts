@@ -4,8 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { exigirAdmin, sair } from "@/lib/admin/sessao";
 import { brasiliaParaUtc } from "@/lib/admin/seguranca";
-import { aprovarPost, desaprovarPost } from "@/lib/agenda";
+import { agendaDoBlog, aprovarPost, desaprovarPost } from "@/lib/agenda";
 import { todosOsPosts } from "@/lib/blog";
+import { selecionarPostsSemana } from "@/lib/canais/lote";
 
 function atualizarPaginas(slug: string) {
     for (const caminho of ["/", "/blog", `/blog/${slug}`, "/blog/rss.xml", "/sitemap.xml", "/admin", "/admin/agenda", "/admin/agenda/blog"]) revalidatePath(caminho);
@@ -27,6 +28,15 @@ export async function acaoDesaprovar(dados: FormData): Promise<void> {
     if (!todosOsPosts().some((p) => p.slug === slug)) return;
     desaprovarPost(slug);
     atualizarPaginas(slug);
+}
+
+export async function acaoAprovarSemanaBlog(): Promise<void> {
+    await exigirAdmin();
+    const elegiveis = selecionarPostsSemana(todosOsPosts(), agendaDoBlog(), Date.now());
+    for (const post of elegiveis) {
+        aprovarPost(post.slug, post.titulo, post.publicadoEm);
+        atualizarPaginas(post.slug);
+    }
 }
 
 export async function acaoSair(): Promise<void> {
