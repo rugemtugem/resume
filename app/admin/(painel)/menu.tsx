@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarCheck, ChartNoAxesColumn, Globe, House, Link2, Palette, SearchCheck } from "lucide-react";
+import { CalendarCheck, CalendarRange, ChartNoAxesColumn, Globe, House, Link2, Palette, SearchCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 // A tela de um roteiro (/admin/social/...) é aberta a partir da Agenda, então marca a Agenda.
@@ -10,6 +10,7 @@ const ITENS: { href: string; nome: string; icone: LucideIcon; tambem?: string[] 
     { href: "/admin", nome: "Início", icone: House },
     { href: "/admin/agenda", nome: "Agenda", icone: CalendarCheck, tambem: ["/admin/social", "/admin/instagram", "/admin/linkedin"] },
     { href: "/admin/metricas", nome: "Métricas", icone: ChartNoAxesColumn },
+    { href: "/admin/semana", nome: "Semana", icone: CalendarRange },
     { href: "/admin/links", nome: "Links", icone: Link2 },
     { href: "/admin/indexacao", nome: "Indexação", icone: SearchCheck },
 ];

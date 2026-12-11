@@ -50,6 +50,8 @@ CREATE TABLE IF NOT EXISTS indexacao (url TEXT PRIMARY KEY, lida_em TEXT NOT NUL
 CREATE TABLE IF NOT EXISTS link_clique (dia TEXT NOT NULL, codigo TEXT NOT NULL, cliques INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, codigo));
 CREATE TABLE IF NOT EXISTS crm_estado (id INTEGER PRIMARY KEY CHECK (id = 1), versao INTEGER NOT NULL, json TEXT NOT NULL, em TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS crm_vaga (slug TEXT PRIMARY KEY, titulo TEXT NOT NULL, empresa TEXT NOT NULL, local TEXT NOT NULL, link TEXT NOT NULL, publicada_em TEXT NOT NULL, achada_em TEXT NOT NULL, termo TEXT NOT NULL, ingles INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'nova');
+CREATE TABLE IF NOT EXISTS relatorio_semana (semana_ini TEXT PRIMARY KEY, semana_fim TEXT NOT NULL, gerado_em TEXT NOT NULL, json TEXT NOT NULL, enviado_em TEXT);
+CREATE TABLE IF NOT EXISTS ig_story_metrica (media_id TEXT PRIMARY KEY, slug TEXT NOT NULL DEFAULT '', publicado_em TEXT NOT NULL, capturado_em TEXT NOT NULL, alcance INTEGER NOT NULL DEFAULT 0, views INTEGER NOT NULL DEFAULT 0, respostas INTEGER NOT NULL DEFAULT 0, cliques INTEGER NOT NULL DEFAULT 0);
 `;
 
 let conexao: Database.Database | null | undefined;

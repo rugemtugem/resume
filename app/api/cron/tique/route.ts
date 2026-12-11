@@ -8,6 +8,9 @@ import { manutencaoDiaria, publicarVencidosDoInstagram } from "@/lib/instagram/f
 import { semToken } from "@/lib/instagram/regras";
 import { publicarVencidosDoLinkedin } from "@/lib/linkedin/fila";
 import { capturarRedes } from "@/lib/metricas/redes";
+import { capturarStoriesRecentes } from "@/lib/instagram/stories";
+import { ehHoraDoRelatorioDomingo } from "@/lib/metricas/semana-regras";
+import { rotinaRelatorioDomingo } from "@/lib/metricas/semana";
 import { renovarLinkedinSePreciso } from "@/lib/linkedin/oauth";
 import { atualizarIndexacao } from "@/lib/seo/indexacao";
 import { buscarVagasDoAlerta } from "@/lib/crm";
@@ -83,6 +86,13 @@ export async function POST(request: Request) {
             if (manutencao) partes.push(manutencao);
             const redes = await capturarRedes();
             if (redes) partes.push(redes);
+            // Stories expiram em 24h na API da Meta: guarda os números antes de sumirem para o relatório de domingo.
+            try {
+                const stories = await capturarStoriesRecentes();
+                if (stories) partes.push(stories);
+            } catch (erro) {
+                console.error("Stories:", semToken(erro instanceof Error ? erro.message : String(erro)));
+            }
             const renovacao = await renovarLinkedinSePreciso();
             if (renovacao) partes.push(renovacao);
             // Uma vez por dia, pergunta ao Google como cada página do sitemap está no índice.
@@ -101,6 +111,20 @@ export async function POST(request: Request) {
         if (primeiraVezHoje("vagas")) {
             const vagas = await buscarVagasDoAlerta();
             if (vagas.novas + vagas.erros > 0) partes.push(`Vagas: ${vagas.novas} novas${vagas.erros > 0 ? `, ${vagas.erros} buscas com erro` : ""}.`);
+        }
+
+        // Domingo a partir das 08:00 (Brasília): fecha a semana anterior, salva no SQLite e envia por e-mail.
+        if (ehHoraDoRelatorioDomingo() && primeiraVezHoje("relatorio-semana")) {
+            try {
+                const relatorio = await rotinaRelatorioDomingo();
+                if (relatorio) {
+                    partes.push(relatorio);
+                    revalidatePath("/admin/semana");
+                }
+            } catch (erro) {
+                console.error("Relatório semanal:", erro instanceof Error ? erro.message : erro);
+                partes.push("Relatório semanal: falhou ao gerar.");
+            }
         }
 
         registrarBatimento(partes.length > 0 ? partes.join(" ") : "Nada para publicar.");
